@@ -13,7 +13,7 @@ public sealed class BookmarkBatchCommandTests
     [TestMethod]
     public void Add_MultipleValues_PairsNamesUrlsAndCategories()
     {
-        InTemporaryDirectory(() =>
+        InTemporaryDirectory(static () =>
         {
             int exitCode = InvokeCommand("link", "add", "--name", "First link", "Second", "--url", "https://example.test/1", "https://example.test/2", "--category", "Read later", "Cooking");
 
@@ -73,7 +73,7 @@ public sealed class BookmarkBatchCommandTests
     [TestMethod]
     public void Remove_MultipleNames_RemovesEachBookmark()
     {
-        InTemporaryDirectory(() =>
+        InTemporaryDirectory(static () =>
         {
             File.WriteAllText("bookmarkr.dat", Seed);
 
@@ -183,7 +183,7 @@ public sealed class BookmarkBatchCommandTests
     [TestMethod]
     public void Add_MultipleValues_PrintsSuccessCountAndPositionForEachBookmark()
     {
-        InTemporaryDirectory(() =>
+        InTemporaryDirectory(static () =>
         {
             CommandExecution execution = CaptureCommand("link", "add", "-n", "First link", "Second", "-u", "https://example.test/1", "https://example.test/2", "-c", "Read later", "Cooking");
 
@@ -201,7 +201,7 @@ public sealed class BookmarkBatchCommandTests
     [TestMethod]
     public void Add_DuplicateItemDoesNotPreventLaterItemsFromBeingAdded()
     {
-        InTemporaryDirectory(() =>
+        InTemporaryDirectory(static () =>
         {
             File.WriteAllText("bookmarkr.dat", Seed);
 
@@ -220,7 +220,7 @@ public sealed class BookmarkBatchCommandTests
     [TestMethod]
     public void Update_MissingItemDoesNotPreventLaterItemsFromBeingUpdated()
     {
-        InTemporaryDirectory(() =>
+        InTemporaryDirectory(static () =>
         {
             File.WriteAllText("bookmarkr.dat", Seed);
 
@@ -239,7 +239,7 @@ public sealed class BookmarkBatchCommandTests
     [TestMethod]
     public void Remove_MissingItemDoesNotPreventLaterItemsFromBeingRemoved()
     {
-        InTemporaryDirectory(() =>
+        InTemporaryDirectory(static () =>
         {
             File.WriteAllText("bookmarkr.dat", Seed);
 
@@ -284,7 +284,7 @@ public sealed class BookmarkBatchCommandTests
     [TestMethod]
     public void Add_AbsoluteNonHttpUrlIsAcceptedWithoutBatchPositionOutput()
     {
-        InTemporaryDirectory(() =>
+        InTemporaryDirectory(static () =>
         {
             CommandExecution execution = CaptureCommand("link", "add", "--name", "Email", "--url", "mailto:team@example.test");
 

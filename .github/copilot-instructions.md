@@ -7,3 +7,5 @@ For tests, use `Assert.IsEmpty` instead of `Assert.AreEqual` when verifying that
 For tests, use 'Assert.Contains' instead of 'StringAssert.Contains' when verifying that a string contains a substring.
 
 Always use Windows line endings (CRLF) for all files.
+
+Where possible, make anonymous functions static.

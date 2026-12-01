@@ -33,7 +33,7 @@ public sealed class CategoryUpdateTests
     [TestMethod]
     public void UpdateCommand_WithoutCategory_UsesDefaultCategory()
     {
-        InTemporaryDirectory(() =>
+        InTemporaryDirectory(static () =>
         {
             SeedBookmark();
 
@@ -63,7 +63,7 @@ public sealed class CategoryUpdateTests
     [TestMethod]
     public void AddCommand_WithoutCategory_UsesDefaultCategory()
     {
-        InTemporaryDirectory(() =>
+        InTemporaryDirectory(static () =>
         {
             int exitCode = InvokeCommand("link", "add", "--name", "Docs", "--url", "https://example.test/original");
 
@@ -114,7 +114,7 @@ public sealed class CategoryUpdateTests
     [TestMethod]
     public void UpdateCommand_MultipleCategoriesArePairedByPosition()
     {
-        InTemporaryDirectory(() =>
+        InTemporaryDirectory(static () =>
         {
             File.WriteAllText("bookmarkr.dat", "[{\"Name\":\"Docs\",\"Url\":\"https://example.test/original-docs\",\"Category\":\"Work\"},{\"Name\":\"Second\",\"Url\":\"https://example.test/original-second\",\"Category\":\"Cooking\"}]");
 
@@ -135,7 +135,7 @@ public sealed class CategoryUpdateTests
     [TestMethod]
     public void RootCommand_PrintsGreetingAndCreatesAnEmptyBookmarkStore()
     {
-        InTemporaryDirectory(() =>
+        InTemporaryDirectory(static () =>
         {
             CommandExecution execution = CaptureCommand();
 
@@ -149,7 +149,7 @@ public sealed class CategoryUpdateTests
     [TestMethod]
     public void LinkList_PrintsStoredBookmarkAndPreservesItsData()
     {
-        InTemporaryDirectory(() =>
+        InTemporaryDirectory(static () =>
         {
             SeedBookmark();
 
@@ -164,7 +164,7 @@ public sealed class CategoryUpdateTests
     [TestMethod]
     public void BareLink_ReportsMissingActionWithoutSettingFailureExitStatus()
     {
-        InTemporaryDirectory(() =>
+        InTemporaryDirectory(static () =>
         {
             SeedBookmark();
 
@@ -179,7 +179,7 @@ public sealed class CategoryUpdateTests
     [TestMethod]
     public void RootHelp_DisplaysUsageWithoutInvokingAnAction()
     {
-        InTemporaryDirectory(() =>
+        InTemporaryDirectory(static () =>
         {
             CommandExecution execution = CaptureCommand("--help");
 
