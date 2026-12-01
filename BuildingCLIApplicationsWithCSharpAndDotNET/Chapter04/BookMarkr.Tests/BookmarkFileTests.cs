@@ -19,11 +19,11 @@ public sealed class BookmarkFileTests
         InTemporaryDirectory(() =>
         {
             object service = Activator.CreateInstance(ServiceType, nonPublic: true)!;
-            AddLinkMethod.Invoke(service, ["Docs", "https://example.test/docs?query=one&other=two", true]);
-            AddLinkMethod.Invoke(service, ["Other", "https://example.test/other", true]);
+            _ = AddLinkMethod.Invoke(service, ["Docs", "https://example.test/docs?query=one&other=two", true]);
+            _ = AddLinkMethod.Invoke(service, ["Other", "https://example.test/other", true]);
             File.WriteAllText("bookmarkr.dat", "old content that must be replaced");
 
-            WriteBookmarksMethod.Invoke(service, null);
+            _ = WriteBookmarksMethod.Invoke(service, null);
 
             using JsonDocument document = JsonDocument.Parse(File.ReadAllText("bookmarkr.dat"));
             Assert.AreEqual(2, document.RootElement.GetArrayLength());
@@ -42,7 +42,7 @@ public sealed class BookmarkFileTests
         InTemporaryDirectory(() =>
         {
             object service = Activator.CreateInstance(ServiceType, nonPublic: true)!;
-            WriteBookmarksMethod.Invoke(service, null);
+            _ = WriteBookmarksMethod.Invoke(service, null);
 
             IList result = (IList)ReadBookmarksMethod.Invoke(null, null)!;
 
@@ -77,7 +77,7 @@ public sealed class BookmarkFileTests
             object service = Activator.CreateInstance(ServiceType, nonPublic: true)!;
             File.WriteAllText("bookmarkr.dat", "existing contents");
 
-            WriteBookmarksMethod.Invoke(service, null);
+            _ = WriteBookmarksMethod.Invoke(service, null);
 
             Assert.AreEqual("[]", File.ReadAllText("bookmarkr.dat"));
             IList result = (IList)ReadBookmarksMethod.Invoke(null, null)!;
@@ -111,13 +111,16 @@ public sealed class BookmarkFileTests
         });
     }
 
-    private static object? GetProperty(object bookmark, string name) => bookmark.GetType().GetProperty(name)!.GetValue(bookmark);
+    private static object? GetProperty(object bookmark, string name)
+    {
+        return bookmark.GetType().GetProperty(name)!.GetValue(bookmark);
+    }
 
     private static void InTemporaryDirectory(Action action)
     {
         string originalDirectory = Directory.GetCurrentDirectory();
         string temporaryDirectory = Path.Combine(Path.GetTempPath(), "BookmarkFileTests-" + Guid.NewGuid());
-        Directory.CreateDirectory(temporaryDirectory);
+        _ = Directory.CreateDirectory(temporaryDirectory);
         try
         {
             Directory.SetCurrentDirectory(temporaryDirectory);

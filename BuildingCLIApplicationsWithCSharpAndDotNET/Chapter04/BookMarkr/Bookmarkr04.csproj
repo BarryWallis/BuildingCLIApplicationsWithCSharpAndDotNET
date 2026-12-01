@@ -15,10 +15,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<None Include="C:\Users\barry\source\repos\BuildingCLIApplicationsWithCSharpAndDotNET\BuildingCLIApplicationsWithCSharpAndDotNET\BookMarkr\.editorconfig" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<PackageReference Include="System.CommandLine" Version="3.0.0" />
 	</ItemGroup>
 

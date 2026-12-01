@@ -62,7 +62,7 @@ public sealed class BookmarkServiceTests
     [TestMethod]
     public void AddLink_DuplicateNameIgnoringCase_PreservesBookmarkAndReportsWarning()
     {
-        InvokeAddLink("Docs", "https://example.test/original");
+        _ = InvokeAddLink("Docs", "https://example.test/original");
 
         string output = InvokeAddLink("dOcS", "https://example.test/replacement");
 
@@ -81,7 +81,7 @@ public sealed class BookmarkServiceTests
     [DataRow(" 	")]
     public void RemoveLink_BlankName_DoesNotRemoveBookmarkAndReportsError(string? name)
     {
-        InvokeAddLink("Docs", "https://example.test/docs");
+        _ = InvokeAddLink("Docs", "https://example.test/docs");
 
         string output = InvokeRemoveLink(name);
 
@@ -96,7 +96,7 @@ public sealed class BookmarkServiceTests
     [TestMethod]
     public void RemoveLink_MissingName_PreservesBookmarksAndReportsWarning()
     {
-        InvokeAddLink("Docs", "https://example.test/docs");
+        _ = InvokeAddLink("Docs", "https://example.test/docs");
 
         string output = InvokeRemoveLink("Missing");
 
@@ -110,7 +110,7 @@ public sealed class BookmarkServiceTests
     [TestMethod]
     public void RemoveLink_ExistingNameIgnoringCase_RemovesBookmarkAndReportsSuccess()
     {
-        InvokeAddLink("Docs", "https://example.test/docs");
+        _ = InvokeAddLink("Docs", "https://example.test/docs");
 
         string output = InvokeRemoveLink("dOcS");
 
@@ -132,7 +132,7 @@ public sealed class BookmarkServiceTests
     [TestMethod]
     public void RemoveLink_ShowSuccessMessageFalse_DoesNotReportSuccess()
     {
-        InvokeAddLink("Docs", "https://example.test/docs");
+        _ = InvokeAddLink("Docs", "https://example.test/docs");
 
         string output = InvokeRemoveLink("Docs", false);
 
@@ -146,7 +146,7 @@ public sealed class BookmarkServiceTests
     [DataRow(" 	")]
     public void UpdateLink_BlankName_PreservesBookmarksAndReportsError(string? name)
     {
-        InvokeAddLink("Docs", "https://example.test/original");
+        _ = InvokeAddLink("Docs", "https://example.test/original");
 
         string output = InvokeUpdateLink(name, "https://example.test/replacement");
 
@@ -165,7 +165,7 @@ public sealed class BookmarkServiceTests
     [DataRow(" 	")]
     public void UpdateLink_BlankUrl_PreservesBookmarksAndReportsError(string? url)
     {
-        InvokeAddLink("Docs", "https://example.test/original");
+        _ = InvokeAddLink("Docs", "https://example.test/original");
 
         string output = InvokeUpdateLink("Docs", url);
 
@@ -181,7 +181,7 @@ public sealed class BookmarkServiceTests
     [TestMethod]
     public void UpdateLink_MissingName_PreservesBookmarksAndReportsError()
     {
-        InvokeAddLink("Docs", "https://example.test/original");
+        _ = InvokeAddLink("Docs", "https://example.test/original");
 
         string output = InvokeUpdateLink("Missing", "https://example.test/replacement");
 
@@ -197,7 +197,7 @@ public sealed class BookmarkServiceTests
     [TestMethod]
     public void UpdateLink_ExistingNameIgnoringCase_ReplacesUrlAndReportsSuccess()
     {
-        InvokeAddLink("Docs", "https://example.test/original");
+        _ = InvokeAddLink("Docs", "https://example.test/original");
 
         string output = InvokeUpdateLink("dOcS", "https://example.test/replacement");
 
@@ -221,8 +221,8 @@ public sealed class BookmarkServiceTests
     [TestMethod]
     public void ListLinks_WithBookmarks_PrintsNameAndUrlInInsertionOrder()
     {
-        InvokeAddLink("Docs", "https://example.test/docs");
-        InvokeAddLink("Other", "https://example.test/other");
+        _ = InvokeAddLink("Docs", "https://example.test/docs");
+        _ = InvokeAddLink("Other", "https://example.test/other");
 
         string output = InvokeListLinks();
 
@@ -236,8 +236,10 @@ public sealed class BookmarkServiceTests
 
     private IList Bookmarks => (IList)BookmarksField.GetValue(_service)!;
 
-    private object? GetBookmarkProperty(int index, string propertyName) =>
-        Bookmarks[index]!.GetType().GetProperty(propertyName)!.GetValue(Bookmarks[index]);
+    private object? GetBookmarkProperty(int index, string propertyName)
+    {
+        return Bookmarks[index]!.GetType().GetProperty(propertyName)!.GetValue(Bookmarks[index]);
+    }
 
     // Capture console output so the internal ListLinks method can be asserted directly.
     private string InvokeListLinks()
@@ -247,7 +249,7 @@ public sealed class BookmarkServiceTests
         Console.SetOut(output);
         try
         {
-            ListLinksMethod.Invoke(_service, null);
+            _ = ListLinksMethod.Invoke(_service, null);
             return output.ToString();
         }
         finally
@@ -264,7 +266,7 @@ public sealed class BookmarkServiceTests
 
         try
         {
-            RemoveLinkMethod.Invoke(_service, [name, showSuccessMessage]);
+            _ = RemoveLinkMethod.Invoke(_service, [name, showSuccessMessage]);
             return output.ToString();
         }
         finally
@@ -281,7 +283,7 @@ public sealed class BookmarkServiceTests
 
         try
         {
-            UpdateLinkMethod.Invoke(_service, [name, url]);
+            _ = UpdateLinkMethod.Invoke(_service, [name, url]);
             return output.ToString();
         }
         finally
@@ -297,7 +299,7 @@ public sealed class BookmarkServiceTests
 
         try
         {
-            AddLinkMethod.Invoke(_service, [name, url, showSuccessMessage]);
+            _ = AddLinkMethod.Invoke(_service, [name, url, showSuccessMessage]);
             return output.ToString();
         }
         finally

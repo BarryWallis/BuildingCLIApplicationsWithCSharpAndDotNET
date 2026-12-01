@@ -1,0 +1,14 @@
+# Chapter05 Scope Ledger
+
+Boundary: `C:\Users\barry\source\repos\BuildingCLIApplicationsWithCSharpAndDotNET\BuildingCLIApplicationsWithCSharpAndDotNET\Chapter05`. Paths below are relative to that directory. All rows start pending; no file is deferred.
+
+| Production source | Existing coverage evidence | Testability | Dependency layer | Status |
+|---|---|---|---|---|
+| `Bookmarkr/Bookmark.cs` | Record equality checks URL in `Bookmark_RecordEquality_UsesAllPersistedFields` and independently checks name and category in `Bookmark_RecordEquality_DistinguishesNameAndCategory`; persisted field/order checks in `ReadBookmarks_ExistingFile_ReturnsBookmarksInOrder` and `WriteBookmarks_ReplacesFileAndRoundTripsCurrentState`. | High via reflection/service | Leaf record | tested |
+| `Bookmarkr/Helper.cs` | Focused two-line output tests: `Helper_ShowErrorMessage_WritesEveryLineAndRestoresColor`, `Helper_ShowWarningMessage_WritesEveryLineAndRestoresColor`, `Helper_ShowSuccessMessage_WritesEveryLineAndRestoresColor`; color restoration is asserted when supported by the host. | Medium: global console | Leaf | tested |
+| `Bookmarkr/BookmarkService.cs` | Service contracts covered in `BookmarkServiceTests.cs`: corrected `AddLink_BlankName_DirectServiceAddsValue`, `AddLink_BlankUrl_DirectServiceAddsValue`, `AddLink_ValidBookmark_AddsValuesAndHonorsSuccessFlag`, `ListLinks_Bookmarks_PrintsAllFieldsInInsertionOrder`, and `UpdateLink_NonLastBookmark_MovesUpdatedBookmarkToEndAndPersistsCategory`; existing read/write, duplicate, remove, update, and validation tests also pass. | Medium: internal reflection, cwd/file/console | Middle: Bookmark, Helper | tested |
+| `Bookmarkr/Program.cs` | Exercised by `UpdateCommand_MultipleCategoriesArePairedByPosition`, `RootCommand_PrintsGreetingAndCreatesAnEmptyBookmarkStore`, `LinkList_PrintsStoredBookmarkAndPreservesItsData`, `BareLink_ReportsMissingActionWithoutSettingFailureExitStatus`, `RootHelp_DisplaysUsageWithoutInvokingAnAction`, and batch tests for positional output, continued operations, required inputs, and absolute URLs. `Add_InvalidRequiredInputs_ReportSpecificDiagnosticAndPreserveBookmarks` checks the actual parser diagnostics for missing name, missing URL, and blank URL. Reflection argv tests do not validate cmd.exe quoting. | Medium: entry reflection or isolated process | Top: service, Helper, System.CommandLine | tested |
+
+Static identifier pairing is not runtime line/branch coverage. Native Visual Studio validation: baseline 62 tests; final filtered run 75 passed, 0 failed (13-test delta); both the canonical test-project build and loaded-solution build succeeded. No numeric coverage was measured. See `research.md` for the scoped files and behavior details.
+
+Final focused correction: native project build succeeded; baseline 75 passed, final filtered run 79 passed, 0 failed, 0 skipped (4 additional discovered test cases).

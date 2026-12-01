@@ -37,22 +37,13 @@
 
 #pragma warning disable CS8321 // Local function is declared but never used
 // Print a greeting without using command-line arguments.
-static void HelloWorld()
-{
-    Console.WriteLine("Hello, World!");
-}
+static void HelloWorld() => Console.WriteLine("Hello, World!");
 
 // Use the first command-line argument as the name in the greeting.
-static void PassingOneParameter(string[] args)
-{
-    Console.WriteLine($"Hello, {args[0]}!");
-}
+static void PassingOneParameter(string[] args) => Console.WriteLine($"Hello, {args[0]}!");
 
 // Combine the first two command-line arguments in a greeting.
-static void PassingMoreThanOneParameter(string[] args)
-{
-    Console.WriteLine($"Hello, {args[0]} {args[1]}!");
-}
+static void PassingMoreThanOneParameter(string[] args) => Console.WriteLine($"Hello, {args[0]} {args[1]}!");
 
 // Parse the first command-line argument as an integer and display its type before and after parsing.
 static void ParsingInputParameters(string[] args)
@@ -72,10 +63,7 @@ static void SwitchingInputParameters(string[] args)
 }
 
 // Access the first argument without checking that one was supplied.
-static void MissingInputParameter(string[] args)
-{
-    Console.WriteLine($"Hello, {args[0]}!");
-}
+static void MissingInputParameter(string[] args) => Console.WriteLine($"Hello, {args[0]}!");
 
 static void ConsoleProperties()
 {

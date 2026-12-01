@@ -1,0 +1,238 @@
+﻿using BookMarkr;
+using System.CommandLine;
+using System.CommandLine.Parsing;
+
+
+// Names and URLs are paired by position when multiple bookmarks are supplied.
+Option<string[]> nameOption = new("--name", "-n")
+{
+    Description = "One or more bookmark names, in URL order",
+    Required = true,
+    Arity = ArgumentArity.OneOrMore,
+    AllowMultipleArgumentsPerToken = true,
+    Validators =
+    {
+        result =>
+        {
+            foreach (Token token in result.Tokens)
+            {
+                if (string.IsNullOrWhiteSpace(token.Value))
+                {
+                    result.AddError("Bookmark names must not be blank.");
+                    break;
+                }
+            }
+        }
+    }
+};
+
+Option<string[]> urlOption = new("--url", "-u")
+{
+    Description = "One or more bookmark URLs, in name order",
+    Required = true,
+    Arity = ArgumentArity.OneOrMore,
+    AllowMultipleArgumentsPerToken = true,
+    Validators =
+    {
+        result =>
+        {
+            foreach (Token token in result.Tokens)
+            {
+                if (string.IsNullOrWhiteSpace(token.Value))
+                {
+                    result.AddError("The 'url' option is required.");
+                    break;
+                }
+                else if (!Uri.TryCreate(token.Value, UriKind.Absolute, out _))
+                {
+                    result.AddError($"Invalid URL: {token.Value}");
+                    break;
+                }
+            }
+        }
+    }
+};
+
+Option<bool> listOption = new("--list", "-l")
+{
+    Description = "List all bookmarks",
+};
+
+Option<string[]> categoryOption = new("--category", "-c")
+{
+    Description = "One category for all bookmarks, or one per bookmark in name order",
+    Required = false,
+    DefaultValueFactory = _ => ["No category"],
+    Arity = ArgumentArity.OneOrMore,
+    AllowMultipleArgumentsPerToken = true,
+    CompletionSources = { "Read later", "Tech books", "Cooking", "Social media", "No category" }
+};
+categoryOption.AcceptOnlyFromAmong("Read later", "Tech books", "Cooking", "Social media", "No category");
+
+BookmarkService service = new();
+
+RootCommand rootCommand = CreateCommandLine(service);
+
+// Parse the command line, invoke its selected action, and return the resulting exit code.
+int exitStatus = await rootCommand.Parse(args).InvokeAsync();
+service.WriteBookmarks();
+return exitStatus;
+
+/// <summary>Creates the root command and registers all bookmark subcommands.</summary>
+/// <param name="service">The bookmark service used by command actions.</param>
+/// <returns>The configured root command.</returns>
+RootCommand CreateCommandLine(BookmarkService service)
+{
+    // The root action runs when no subcommand is selected.
+    RootCommand rootCommand = new("Bookmarkr is a bookmark manager provided as a CLI application.")
+    {
+    };
+    rootCommand.SetAction(OnHandleRootCommand);
+
+    Command linkCommand = new("link", "Manage bookmark links")
+    {
+        listOption
+    };
+    rootCommand.Subcommands.Add(linkCommand);
+    linkCommand.SetAction(OnHandleLinkCommand);
+
+    Command addLinkCommand = AddLinkCommand(nameOption, urlOption, categoryOption);
+    linkCommand.Subcommands.Add(addLinkCommand);
+
+    Command removeLinkCommand = RemoveLinkCommand(nameOption);
+    linkCommand.Subcommands.Add(removeLinkCommand);
+
+    Command updateLinkCommand = UpdateLinkCommand(nameOption, urlOption, categoryOption);
+    linkCommand.Subcommands.Add(updateLinkCommand);
+
+    return rootCommand;
+
+}
+
+/// <summary>Handles the <c>link</c> command and validates that it has a supported action.</summary>
+/// <param name="result">The parsed command result containing the link options.</param>
+void OnHandleLinkCommand(ParseResult result)
+{
+    if (result.GetValue(listOption))
+    {
+        service.ListLinks();
+    }
+    else
+    {
+        Helper.ShowErrorMessage(["The 'link' command requires a subcommand or the --list option."]);
+    }
+}
+
+/// <summary>Handles the root command action when no subcommand is selected.</summary>
+/// <param name="result">The parsed root command result.</param>
+void OnHandleRootCommand(ParseResult result) => Console.WriteLine("Hello from the root command!");
+
+/// <summary>Handles adding bookmarks using values from the parsed command line.</summary>
+/// <param name="result">The parsed add-command result.</param>
+void OnHandleAddLinkCommand(ParseResult result)
+{
+    string[] names = result.GetRequiredValue(nameOption);
+    string[] urls = result.GetRequiredValue(urlOption);
+    string[] categories = result.GetValue(categoryOption) ?? ["No category"];
+
+    for (int i = 0; i < names.Length; i++)
+    {
+        service.AddLink(names[i], urls[i], categories.Length == 1 ? categories[0] : categories[i]);
+        if (names.Length > 1)
+        {
+            Console.WriteLine(i + 1);
+        }
+    }
+}
+
+/// <summary>Handles removing bookmarks using names from the parsed command line.</summary>
+/// <param name="result">The parsed remove-command result.</param>
+void OnHandleRemoveLinkCommand(ParseResult result)
+{
+    foreach (string name in result.GetRequiredValue(nameOption))
+    {
+        service.RemoveLink(name);
+    }
+}
+
+/// <summary>Handles updating bookmarks using values from the parsed command line.</summary>
+/// <param name="result">The parsed update-command result.</param>
+void OnHandleUpdateLinkCommand(ParseResult result)
+{
+    string[] names = result.GetRequiredValue(nameOption);
+    string[] urls = result.GetRequiredValue(urlOption);
+    string[] categories = result.GetValue(categoryOption) ?? ["No category"];
+    for (int i = 0; i < names.Length; i++)
+    {
+        service.UpdateLink(names[i], urls[i], categories.Length == 1 ? categories[0] : categories[i]);
+        if (names.Length > 1)
+        {
+            Console.WriteLine(i + 1);
+        }
+    }
+}
+
+/// <summary>Validates that each bookmark has a URL and an applicable category.</summary>
+void ValidateBookmarkBatch(CommandResult result)
+{
+    string[]? names = result.GetValue(nameOption);
+    string[]? urls = result.GetValue(urlOption);
+    string[]? categories = result.GetValue(categoryOption);
+
+    if (names is not null && urls is not null && names.Length != urls.Length)
+    {
+        result.AddError("Provide the same number of names and URLs.");
+    }
+
+    if (names is not null && result.GetResult(categoryOption) is { Implicit: false } &&
+        categories is not null && categories.Length != 1 && categories.Length != names.Length)
+    {
+        result.AddError("Provide one category or the same number of categories as names.");
+    }
+}
+
+/// <summary>Creates the command that adds a bookmark link.</summary>
+/// <param name="nameOption">The shared option for the bookmark name.</param>
+/// <param name="urlOption">The shared option for the bookmark URL.</param>
+/// <param name="categoryOption">The optional category for the bookmark.</param>
+/// <returns>The configured <c>link add</c> command.</returns>
+Command AddLinkCommand(Option<string[]> nameOption, Option<string[]> urlOption, Option<string[]> categoryOption)
+{
+    // Bind the options and action to "link add", rather than to the parent command.
+    Command addLinkCommand = new("add", "Add a new bookmark link")
+    {
+        nameOption, urlOption, categoryOption
+    };
+    addLinkCommand.Validators.Add(ValidateBookmarkBatch);
+    addLinkCommand.SetAction(OnHandleAddLinkCommand);
+    return addLinkCommand;
+}
+
+/// <summary>Creates the command that removes a bookmark link.</summary>
+/// <param name="nameOption">The shared option for the bookmark name.</param>
+/// <returns>The configured <c>link remove</c> command.</returns>
+Command RemoveLinkCommand(Option<string[]> nameOption)
+{
+    Command removeLinkCommand = new("remove", "Remove an existing bookmark link")
+    {
+        nameOption
+    };
+    removeLinkCommand.SetAction(OnHandleRemoveLinkCommand);
+    return removeLinkCommand;
+}
+
+/// <summary>Creates the command that updates a bookmark link.</summary>
+/// <param name="nameOption">The shared option for the bookmark name.</param>
+/// <param name="urlOption">The shared option for the replacement bookmark URL.</param>
+/// <param name="categoryOption">The optional category for the bookmark.</param>
+/// <returns>The configured <c>link update</c> command.</returns>
+Command UpdateLinkCommand(Option<string[]> nameOption, Option<string[]> urlOption, Option<string[]> categoryOption)
+{
+    Command updateLinkCommand = new("update", "Update an existing bookmark link")
+    {
+        nameOption, urlOption, categoryOption
+    };
+    updateLinkCommand.Validators.Add(ValidateBookmarkBatch);
+    updateLinkCommand.SetAction(OnHandleUpdateLinkCommand);
+    return updateLinkCommand;
+}

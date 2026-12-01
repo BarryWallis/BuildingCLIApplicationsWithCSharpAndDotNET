@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Bookmarkr": {
+      "commandName": "Project",
+      "commandLineArgs": "link add -n b1 -u http://b1.com"
+    }
+  }
+}

@@ -22,8 +22,8 @@ internal class BookmarkService
         catch (FileNotFoundException)
         {
             return [];
-        }        
-        
+        }
+
         return JsonSerializer.Deserialize<List<Bookmark>>(json)
             ?? throw new JsonException("The bookmark file must contain a list of bookmarks.");
     }
@@ -77,10 +77,10 @@ internal class BookmarkService
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            Helper.ShowErrorMessage(["The 'name' for the link is not provided.", 
+            Helper.ShowErrorMessage(["The 'name' for the link is not provided.",
                                      "To remove the existing link, use the command: bookmarkr link remove --name <name>"]);
             return;
-        } 
+        }
 
         Bookmark? bookmarkToRemove = _bookmarks.FirstOrDefault(b => b.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         if (bookmarkToRemove is null)
@@ -89,7 +89,7 @@ internal class BookmarkService
             return;
         }
 
-        _bookmarks.Remove(bookmarkToRemove);
+        _ = _bookmarks.Remove(bookmarkToRemove);
 
         if (showSuccessMessage)
         {
@@ -116,7 +116,7 @@ internal class BookmarkService
             return;
         }
 
-        if (_bookmarks.FirstOrDefault(b=>b.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) is null)
+        if (_bookmarks.FirstOrDefault(b => b.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) is null)
         {
             Helper.ShowErrorMessage(["The 'name' to be updated cannot be found.",
                                      "You must use the 'add' command."]);

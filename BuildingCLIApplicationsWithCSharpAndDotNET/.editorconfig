@@ -1,4 +1,4 @@
-﻿[*.cs]
+﻿		[*.cs]
 
 # IDE0008: Use explicit type
 dotnet_diagnostic.IDE0008.severity = suggestion
@@ -9,6 +9,9 @@ dotnet_diagnostic.IDE0040.severity = suggestion
 # IDE0061: Prefer expression-bodied local functions
 csharp_style_expression_bodied_local_functions = true:warning
 
+# IDE0320: Make anonymous function static
+dotnet_diagnostic.IDE0320.severity = warning
+
 # IDE0210: Convert to top-level statements
 dotnet_diagnostic.IDE0210.severity = suggestion
 
@@ -17,4 +20,3 @@ dotnet_diagnostic.CA1311.severity = suggestion
 
 # CA1822: Mark members as static
 dotnet_diagnostic.CA1822.severity = warning
-
