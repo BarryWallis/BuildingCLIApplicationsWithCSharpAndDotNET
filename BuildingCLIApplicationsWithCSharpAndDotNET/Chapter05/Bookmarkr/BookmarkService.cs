@@ -6,38 +6,12 @@ namespace BookMarkr;
 internal class BookmarkService
 {
     private const string BookmarkFileName = "bookmarkr.dat";
-    private readonly List<Bookmark> _bookmarks = ReadBookmarks();
-
-    /// <summary>Reads bookmarks as JSON from bookmarkr.dat in the current working directory.</summary>
-    /// <returns>The bookmarks stored in the file or an empty list if there is no file.</returns>
-    /// <exception cref="JsonException">The file does not contain a valid bookmark list.</exception>
-    internal static List<Bookmark> ReadBookmarks()
-    {
-        string json;
-        try
-        {
-            json = File.ReadAllText(BookmarkFileName);
-
-        }
-        catch (FileNotFoundException)
-        {
-            return [];
-        }
-
-        return JsonSerializer.Deserialize<List<Bookmark>>(json)
-            ?? throw new JsonException("The bookmark file must contain a list of bookmarks.");
-    }
-
-    /// <summary>Writes bookmarks as JSON to bookmarkr.dat in the current working directory, replacing its contents.</summary>
-    internal void WriteBookmarks()
-    {
-        string json = JsonSerializer.Serialize(_bookmarks);
-        File.WriteAllText(BookmarkFileName, json);
-    }
+    private List<Bookmark> _bookmarks = [];
 
     /// <summary>Adds a link with a nonblank, case-insensitively unique name and a nonblank URL.</summary>
     /// <param name="name">The name used to identify the bookmark.</param>
     /// <param name="url">The destination URL; it is checked for blankness but not URL validity.</param>
+    /// <param name="category">The category assigned to the bookmark.</param>
     /// <param name="showSuccessMessage">Whether to display the success message after the link is added.</param>
     internal void AddLink(string name, string url, string category, bool showSuccessMessage = true)
     {
@@ -134,4 +108,12 @@ internal class BookmarkService
             Console.WriteLine($"Name: {bookmark.Name} | URL: {bookmark.Url} | Category: {bookmark.Category}");
         }
     }
+
+    /// <summary>Returns the current in-memory bookmark collection.</summary>
+    /// <returns>The bookmarks in insertion order.</returns>
+    internal IList<Bookmark> GetBookmarks() => _bookmarks;
+
+    /// <summary>Replaces the current in-memory bookmark collection.</summary>
+    /// <param name="bookmarks">The bookmarks to load into the service.</param>
+    internal void Import(List<Bookmark> bookmarks) => _bookmarks = bookmarks;
 }

@@ -1,6 +1,7 @@
 ﻿using BookMarkr;
 using System.CommandLine;
 using System.CommandLine.Parsing;
+using System.Text.Json;
 
 
 // Names and URLs are paired by position when multiple bookmarks are supplied.
@@ -62,12 +63,27 @@ Option<string[]> categoryOption = new("--category", "-c")
 {
     Description = "One category for all bookmarks, or one per bookmark in name order",
     Required = false,
-    DefaultValueFactory = _ => ["No category"],
+    DefaultValueFactory = _ => ["No category"], 
     Arity = ArgumentArity.OneOrMore,
     AllowMultipleArgumentsPerToken = true,
     CompletionSources = { "Read later", "Tech books", "Cooking", "Social media", "No category" }
 };
 categoryOption.AcceptOnlyFromAmong("Read later", "Tech books", "Cooking", "Social media", "No category");
+
+Option<FileInfo> outputFileOption = new("--file", "-f")
+{
+    Description = "The output file to which bookmarks are written",
+    Required = true,
+};
+outputFileOption.AcceptLegalFilePathsOnly();
+
+Option<FileInfo> inputFileOption = new("--file", "-f")
+{
+    Required = true,
+    Description = "The input file that contains the bookmarks to be imported"
+};
+//inputFileOption.AcceptLegalFilePathsOnly();
+inputFileOption.AcceptExistingOnly();
 
 BookmarkService service = new();
 
@@ -75,7 +91,6 @@ RootCommand rootCommand = CreateCommandLine(service);
 
 // Parse the command line, invoke its selected action, and return the resulting exit code.
 int exitStatus = await rootCommand.Parse(args).InvokeAsync();
-service.WriteBookmarks();
 return exitStatus;
 
 /// <summary>Creates the root command and registers all bookmark subcommands.</summary>
@@ -84,9 +99,7 @@ return exitStatus;
 RootCommand CreateCommandLine(BookmarkService service)
 {
     // The root action runs when no subcommand is selected.
-    RootCommand rootCommand = new("Bookmarkr is a bookmark manager provided as a CLI application.")
-    {
-    };
+    RootCommand rootCommand = new("Bookmarkr is a bookmark manager provided as a CLI application.");
     rootCommand.SetAction(OnHandleRootCommand);
 
     Command linkCommand = new("link", "Manage bookmark links")
@@ -105,10 +118,36 @@ RootCommand CreateCommandLine(BookmarkService service)
     Command updateLinkCommand = UpdateLinkCommand(nameOption, urlOption, categoryOption);
     linkCommand.Subcommands.Add(updateLinkCommand);
 
+    Command exportCommand = AddExportCommand(outputFileOption);
+    rootCommand.Subcommands.Add(exportCommand);
+
+    Command importCommand = AddImportCommand(inputFileOption);
+    rootCommand.Subcommands.Add(importCommand);
+
     return rootCommand;
 
 }
 
+/// <summary>Creates the command that imports bookmarks from a JSON file.</summary>
+/// <param name="inputfileOption">The required option that specifies the import file.</param>
+Command AddImportCommand(Option<FileInfo> inputfileOption)
+{
+    Command addImportCommand = new("import", "Import all bookmarks from a file")
+    {
+        inputFileOption,
+    };
+    addImportCommand.SetAction(OnHandleImportCommand);
+    return addImportCommand;
+}
+
+/// <summary>Loads bookmarks from the input file into the in-memory service.</summary>
+/// <param name="result">The parsed import command result.</param>
+void OnHandleImportCommand(ParseResult result)
+{
+    string json = File.ReadAllText(result.GetRequiredValue(inputFileOption).FullName);
+    List<Bookmark> bookmarks = JsonSerializer.Deserialize<List<Bookmark>>(json) ?? [];
+    service.Import(bookmarks);
+}
 /// <summary>Handles the <c>link</c> command and validates that it has a supported action.</summary>
 /// <param name="result">The parsed command result containing the link options.</param>
 void OnHandleLinkCommand(ParseResult result)
@@ -173,6 +212,7 @@ void OnHandleUpdateLinkCommand(ParseResult result)
 }
 
 /// <summary>Validates that each bookmark has a URL and an applicable category.</summary>
+/// <param name="result">The parsed command result containing the batch options.</param>
 void ValidateBookmarkBatch(CommandResult result)
 {
     string[]? names = result.GetValue(nameOption);
@@ -189,6 +229,27 @@ void ValidateBookmarkBatch(CommandResult result)
     {
         result.AddError("Provide one category or the same number of categories as names.");
     }
+}
+
+/// <summary>Creates the command that exports bookmarks to a JSON file.</summary>
+/// <param name="outputFileOption">The required option that specifies the export file.</param>
+Command AddExportCommand(Option<FileInfo> outputFileOption)
+{
+    Command addExportCommand = new("export", "Export all bookmarks to a file")
+    {
+        outputFileOption,
+    };
+    addExportCommand.SetAction(OnHandleExportCommand);
+    return addExportCommand;
+}
+
+/// <summary>Serializes the in-memory bookmarks to the selected output file.</summary>
+/// <param name="result">The parsed export command result.</param>
+void OnHandleExportCommand(ParseResult result)
+{
+    IList<Bookmark> bookmarks = service.GetBookmarks();
+    string json = JsonSerializer.Serialize(bookmarks, new JsonSerializerOptions { WriteIndented = true });
+    File.WriteAllText(result.GetRequiredValue(outputFileOption).FullName, json);
 }
 
 /// <summary>Creates the command that adds a bookmark link.</summary>
