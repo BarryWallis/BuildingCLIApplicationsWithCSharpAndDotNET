@@ -145,7 +145,15 @@ Command AddImportCommand(Option<FileInfo> inputfileOption)
 void OnHandleImportCommand(ParseResult result)
 {
     string json = File.ReadAllText(result.GetRequiredValue(inputFileOption).FullName);
-    List<Bookmark> bookmarks = JsonSerializer.Deserialize<List<Bookmark>>(json) ?? [];
+    List<Bookmark> bookmarks = [];
+    try
+    {
+        bookmarks = JsonSerializer.Deserialize<List<Bookmark>>(json) ?? [];
+    }
+    catch (JsonException ex)
+    {
+        Helper.ShowErrorMessage([$"The input file is not valid JSON: {ex.Message}"]);
+    }
     service.Import(bookmarks);
 }
 /// <summary>Handles the <c>link</c> command and validates that it has a supported action.</summary>

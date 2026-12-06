@@ -115,5 +115,28 @@ internal class BookmarkService
 
     /// <summary>Replaces the current in-memory bookmark collection.</summary>
     /// <param name="bookmarks">The bookmarks to load into the service.</param>
-    internal void Import(List<Bookmark> bookmarks) => _bookmarks = bookmarks;
+    internal void Import(List<Bookmark> bookmarks)
+    {
+        _bookmarks = [];
+        int count = 0;
+        foreach (Bookmark bookmark in bookmarks)
+        {
+            if (string.IsNullOrWhiteSpace(bookmark.Name) || string.IsNullOrWhiteSpace(bookmark.Url) || !IsValidWebUrl(bookmark.Url))
+            {
+                Helper.ShowWarningMessage([$"The bookmark with name '{bookmark.Name}' and URL '{bookmark.Url}' is invalid and will be skipped."]);
+            }
+            else
+            {
+                _bookmarks.Add(bookmark);
+                count += 1;
+            }
+
+            Helper.ShowSuccessMessage([$"{count} bookmarks successfully imported!"]);
+        }
+    }
+
+    private static bool IsValidWebUrl(string input) => Uri.TryCreate(input,
+                                                                     UriKind.Absolute,
+                                                                     out Uri? uri)
+                                                       && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 }

@@ -2,7 +2,7 @@
   "profiles": {
     "Bookmarkr": {
       "commandName": "Project",
-      "commandLineArgs": "import -f \"C:\\Users\\barry\\source\\repos\\BuildingCLIApplicationsWithCSharpAndDotNET\\BuildingCLIApplicationsWithCSharpAndDotNET\\Chapter05\\Bookmarkr\\test.json\""
+      "commandLineArgs": "import -f C:\\Users\\barry\\source\\repos\\BuildingCLIApplicationsWithCSharpAndDotNET\\BuildingCLIApplicationsWithCSharpAndDotNET\\Chapter05\\Bookmarkr\\x.json"
     }
   }
 }
