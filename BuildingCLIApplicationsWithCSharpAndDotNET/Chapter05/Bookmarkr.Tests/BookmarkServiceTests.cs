@@ -31,19 +31,47 @@ public sealed class BookmarkServiceTests
     public void Import_ReplacesCurrentBookmarksInOrder()
     {
         object service = NewService();
-        Invoke(service, "AddLink", "Existing", "https://example.test/existing", "Work", false);
+        _ = Invoke(service, "AddLink", "Existing", "https://example.test/existing", "Work", false);
         Type bookmarkType = Assembly.Load("Bookmarkr").GetType("BookMarkr.Bookmark", throwOnError: true)!;
         Type bookmarkListType = typeof(List<>).MakeGenericType(bookmarkType);
         IList imported = (IList)Activator.CreateInstance(bookmarkListType)!;
-        imported.Add(Activator.CreateInstance(bookmarkType, "Docs", "https://example.test/docs", "Work")!);
-        imported.Add(Activator.CreateInstance(bookmarkType, "Other", "https://example.test/other", "Personal")!);
+        _ = imported.Add(Activator.CreateInstance(bookmarkType, "Docs", "https://example.test/docs", "Work")!);
+        _ = imported.Add(Activator.CreateInstance(bookmarkType, "Other", "https://example.test/other", "Personal")!);
 
-        Invoke(service, "Import", imported);
+        _ = Invoke(service, "Import", imported, false);
 
         IList bookmarks = (IList)Invoke(service, "GetBookmarks")!;
         Assert.HasCount(2, bookmarks);
         AssertBookmark(bookmarks[0]!, "Docs", "https://example.test/docs", "Work");
         AssertBookmark(bookmarks[1]!, "Other", "https://example.test/other", "Personal");
+    }
+
+    /// <summary>Verifies merge preserves unmatched bookmarks and replaces matches by name or URL.</summary>
+    [TestMethod]
+    public void Import_MergePreservesAndReplacesMatchingBookmarks()
+    {
+        object service = NewService();
+        Type bookmarkType = Assembly.Load("Bookmarkr").GetType("BookMarkr.Bookmark", throwOnError: true)!;
+        Type bookmarkListType = typeof(List<>).MakeGenericType(bookmarkType);
+
+        IList existing = (IList)Activator.CreateInstance(bookmarkListType)!;
+        _ = existing.Add(Activator.CreateInstance(bookmarkType, "Docs", "https://example.test/docs-old", "Work")!);
+        _ = existing.Add(Activator.CreateInstance(bookmarkType, "Other", "https://example.test/other", "Personal")!);
+        _ = existing.Add(Activator.CreateInstance(bookmarkType, "Keep", "https://example.test/keep", "Reading")!);
+        _ = Invoke(service, "Import", existing, false);
+
+        IList imported = (IList)Activator.CreateInstance(bookmarkListType)!;
+        _ = imported.Add(Activator.CreateInstance(bookmarkType, "Docs", "https://example.test/docs-new", "New category")!);
+        _ = imported.Add(Activator.CreateInstance(bookmarkType, "Renamed", "https://example.test/other", "Social")!);
+
+        string output = Capture(() => Invoke(service, "Import", imported, true));
+
+        IList bookmarks = (IList)Invoke(service, "GetBookmarks")!;
+        Assert.HasCount(3, bookmarks);
+        AssertBookmark(bookmarks[0]!, "Keep", "https://example.test/keep", "Reading");
+        AssertBookmark(bookmarks[1]!, "Docs", "https://example.test/docs-new", "New category");
+        AssertBookmark(bookmarks[2]!, "Renamed", "https://example.test/other", "Social");
+        Assert.AreEqual("1 bookmarks successfully merged!" + NewLine + "2 bookmarks successfully merged!" + NewLine, output);
     }
 
     /// <summary>Verifies the service accepts blank names when called directly.</summary>
@@ -150,7 +178,7 @@ public sealed class BookmarkServiceTests
         InTemporaryDirectory(() =>
         {
             object service = NewServiceWithOriginal();
-            Invoke(service, "AddLink", "Other", "other", "Personal", false);
+            _ = Invoke(service, "AddLink", "Other", "other", "Personal", false);
             string output = Capture(() => Invoke(service, "RemoveLink", "dOcS", showSuccess));
             Assert.AreEqual(showSuccess ? "Bookmark successfully removed!" + NewLine : string.Empty, output);
             AssertSingleBookmark(service, "Other", "other", "Personal");
@@ -241,8 +269,8 @@ public sealed class BookmarkServiceTests
         InTemporaryDirectory(() =>
         {
             object service = NewService();
-            Invoke(service, "AddLink", "Docs", "docs", "Work", false);
-            Invoke(service, "AddLink", "Other", "other", "Personal", false);
+            _ = Invoke(service, "AddLink", "Docs", "docs", "Work", false);
+            _ = Invoke(service, "AddLink", "Other", "other", "Personal", false);
             string output = Capture(() => Invoke(service, "ListLinks"));
             Assert.AreEqual("Name: Docs | URL: docs | Category: Work" + NewLine + "Name: Other | URL: other | Category: Personal" + NewLine, output);
         });
@@ -290,7 +318,7 @@ public sealed class BookmarkServiceTests
         InTemporaryDirectory(() =>
         {
             object service = NewServiceWithOriginal();
-            Invoke(service, "AddLink", "Other", "https://example.test/other", "Personal", false);
+            _ = Invoke(service, "AddLink", "Other", "https://example.test/other", "Personal", false);
             string output = Capture(() => Invoke(service, "UpdateLink", "dOcS", "updated path", null));
 
             Assert.AreEqual("Bookmark successfully updated!" + NewLine, output);
@@ -368,8 +396,8 @@ public sealed class BookmarkServiceTests
         Type bookmarkType = Assembly.Load("Bookmarkr").GetType("BookMarkr.Bookmark", throwOnError: true)!;
         Type bookmarkListType = typeof(List<>).MakeGenericType(bookmarkType);
         IList bookmarks = (IList)Activator.CreateInstance(bookmarkListType)!;
-        bookmarks.Add(Activator.CreateInstance(bookmarkType, "Docs", "https://example.test/original", "Work")!);
-        Invoke(service, "Import", bookmarks);
+        _ = bookmarks.Add(Activator.CreateInstance(bookmarkType, "Docs", "https://example.test/original", "Work")!);
+        _ = Invoke(service, "Import", bookmarks, false);
         return service;
     }
 
@@ -432,7 +460,7 @@ public sealed class BookmarkServiceTests
     {
         string original = Directory.GetCurrentDirectory();
         string temporary = Path.Combine(Path.GetTempPath(), "BookmarkServiceTests-" + Guid.NewGuid());
-        Directory.CreateDirectory(temporary);
+        _ = Directory.CreateDirectory(temporary);
         try
         {
             Directory.SetCurrentDirectory(temporary);

@@ -185,7 +185,7 @@ public sealed class BookmarkBatchCommandTests
     {
         string originalDirectory = Directory.GetCurrentDirectory();
         string temporaryDirectory = Path.Combine(Path.GetTempPath(), "BookmarkBatchTests-" + Guid.NewGuid());
-        Directory.CreateDirectory(temporaryDirectory);
+        _ = Directory.CreateDirectory(temporaryDirectory);
         try
         {
             Directory.SetCurrentDirectory(temporaryDirectory);

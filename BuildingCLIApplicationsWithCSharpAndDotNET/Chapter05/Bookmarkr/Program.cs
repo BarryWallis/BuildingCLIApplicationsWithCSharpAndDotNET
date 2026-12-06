@@ -63,7 +63,7 @@ Option<string[]> categoryOption = new("--category", "-c")
 {
     Description = "One category for all bookmarks, or one per bookmark in name order",
     Required = false,
-    DefaultValueFactory = _ => ["No category"], 
+    DefaultValueFactory = _ => ["No category"],
     Arity = ArgumentArity.OneOrMore,
     AllowMultipleArgumentsPerToken = true,
     CompletionSources = { "Read later", "Tech books", "Cooking", "Social media", "No category" }
@@ -84,6 +84,11 @@ Option<FileInfo> inputFileOption = new("--file", "-f")
 };
 //inputFileOption.AcceptLegalFilePathsOnly();
 inputFileOption.AcceptExistingOnly();
+
+Option<bool> mergeOption = new("--merge", "-m")
+{
+    Description = "Merge imported bookmarks with existing bookmarks",
+};
 
 BookmarkService service = new();
 
@@ -121,7 +126,7 @@ RootCommand CreateCommandLine(BookmarkService service)
     Command exportCommand = AddExportCommand(outputFileOption);
     rootCommand.Subcommands.Add(exportCommand);
 
-    Command importCommand = AddImportCommand(inputFileOption);
+    Command importCommand = AddImportCommand(inputFileOption, mergeOption);
     rootCommand.Subcommands.Add(importCommand);
 
     return rootCommand;
@@ -130,11 +135,12 @@ RootCommand CreateCommandLine(BookmarkService service)
 
 /// <summary>Creates the command that imports bookmarks from a JSON file.</summary>
 /// <param name="inputfileOption">The required option that specifies the import file.</param>
-Command AddImportCommand(Option<FileInfo> inputfileOption)
+Command AddImportCommand(Option<FileInfo> inputfileOption, Option<bool> mergeOption)
 {
     Command addImportCommand = new("import", "Import all bookmarks from a file")
     {
         inputFileOption,
+        mergeOption
     };
     addImportCommand.SetAction(OnHandleImportCommand);
     return addImportCommand;
@@ -154,7 +160,7 @@ void OnHandleImportCommand(ParseResult result)
     {
         Helper.ShowErrorMessage([$"The input file is not valid JSON: {ex.Message}"]);
     }
-    service.Import(bookmarks);
+    service.Import(bookmarks, result.GetValue(mergeOption));
 }
 /// <summary>Handles the <c>link</c> command and validates that it has a supported action.</summary>
 /// <param name="result">The parsed command result containing the link options.</param>
@@ -172,7 +178,10 @@ void OnHandleLinkCommand(ParseResult result)
 
 /// <summary>Handles the root command action when no subcommand is selected.</summary>
 /// <param name="result">The parsed root command result.</param>
-void OnHandleRootCommand(ParseResult result) => Console.WriteLine("Hello from the root command!");
+void OnHandleRootCommand(ParseResult result)
+{
+    Console.WriteLine("Hello from the root command!");
+}
 
 /// <summary>Handles adding bookmarks using values from the parsed command line.</summary>
 /// <param name="result">The parsed add-command result.</param>

@@ -22,7 +22,7 @@ public sealed class CategoryUpdateTests
     {
         object service = NewServiceWithBookmark("Docs", "https://example.test/original", "Work");
 
-        CaptureOutput(() => Invoke(service, "UpdateLink", "Docs", "https://example.test/updated", category));
+        _ = CaptureOutput(() => Invoke(service, "UpdateLink", "Docs", "https://example.test/updated", category));
 
         IList bookmarks = (IList)Invoke(service, "GetBookmarks")!;
         Assert.HasCount(1, bookmarks);
@@ -37,10 +37,10 @@ public sealed class CategoryUpdateTests
             ("Docs", "https://example.test/docs", "Work"),
             ("Second", "https://example.test/second", "Cooking"));
 
-        CaptureOutput(() =>
+        _ = CaptureOutput(() =>
         {
-            Invoke(service, "UpdateLink", "Docs", "https://example.test/updated-docs", "Read later");
-            Invoke(service, "UpdateLink", "Second", "https://example.test/updated-second", "Social media");
+            _ = Invoke(service, "UpdateLink", "Docs", "https://example.test/updated-docs", "Read later");
+            _ = Invoke(service, "UpdateLink", "Second", "https://example.test/updated-second", "Social media");
         });
 
         IList bookmarks = (IList)Invoke(service, "GetBookmarks")!;
@@ -135,6 +135,22 @@ public sealed class CategoryUpdateTests
         });
     }
 
+    /// <summary>Verifies import's merge option loads bookmarks and reports a merge success.</summary>
+    [TestMethod]
+    public void ImportCommand_WithMergeOption_ReportsMergedBookmark()
+    {
+        InTemporaryDirectory(() =>
+        {
+            File.WriteAllText("import.json", "[{\"Name\":\"Docs\",\"Url\":\"https://example.test/docs\",\"Category\":\"Work\"}]");
+
+            CommandExecution execution = CaptureCommand("import", "--file", "import.json", "--merge");
+
+            Assert.AreEqual(0, execution.ExitCode);
+            StringAssert.Contains(execution.StandardOutput, "1 bookmarks successfully merged!");
+            Assert.IsFalse(File.Exists("bookmarkr.dat"));
+        });
+    }
+
     /// <summary>Verifies help displays usage without creating a bookmark data file.</summary>
     [TestMethod]
     public void RootHelp_DisplaysUsageWithoutCreatingBookmarkStore()
@@ -166,9 +182,9 @@ public sealed class CategoryUpdateTests
         IList bookmarks = (IList)Activator.CreateInstance(bookmarkListType)!;
         foreach ((string name, string url, string category) in values)
         {
-            bookmarks.Add(Activator.CreateInstance(bookmarkType, name, url, category)!);
+            _ = bookmarks.Add(Activator.CreateInstance(bookmarkType, name, url, category)!);
         }
-        _ = Invoke(service, "Import", bookmarks);
+        _ = Invoke(service, "Import", bookmarks, false);
         return service;
     }
 
@@ -247,7 +263,7 @@ public sealed class CategoryUpdateTests
     {
         string originalDirectory = Directory.GetCurrentDirectory();
         string temporaryDirectory = Path.Combine(Path.GetTempPath(), "BookmarkCategoryTests-" + Guid.NewGuid());
-        Directory.CreateDirectory(temporaryDirectory);
+        _ = Directory.CreateDirectory(temporaryDirectory);
         try
         {
             Directory.SetCurrentDirectory(temporaryDirectory);

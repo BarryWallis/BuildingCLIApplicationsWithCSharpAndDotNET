@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace BookMarkr;
 
 /// <summary>Manages bookmarks in memory and provides explicit file read and write operations.</summary>
@@ -115,9 +113,9 @@ internal class BookmarkService
 
     /// <summary>Replaces the current in-memory bookmark collection.</summary>
     /// <param name="bookmarks">The bookmarks to load into the service.</param>
-    internal void Import(List<Bookmark> bookmarks)
+    internal void Import(List<Bookmark> bookmarks, bool isMerging)
     {
-        _bookmarks = [];
+        _bookmarks = isMerging ? _bookmarks : [];
         int count = 0;
         foreach (Bookmark bookmark in bookmarks)
         {
@@ -127,11 +125,19 @@ internal class BookmarkService
             }
             else
             {
+                Bookmark? targetBookmark
+                    = _bookmarks.FirstOrDefault(b => b.Name.Equals(bookmark.Name,
+                                                                   StringComparison.OrdinalIgnoreCase) || b.Url.Equals(bookmark.Url, StringComparison.OrdinalIgnoreCase));
+                if (targetBookmark is not null && isMerging)
+                {
+                    _ = _bookmarks.Remove(targetBookmark);
+                }
+
                 _bookmarks.Add(bookmark);
                 count += 1;
             }
 
-            Helper.ShowSuccessMessage([$"{count} bookmarks successfully imported!"]);
+            Helper.ShowSuccessMessage([$"{count} bookmarks successfully {(isMerging ? "merged" : "added")}!"]);
         }
     }
 
