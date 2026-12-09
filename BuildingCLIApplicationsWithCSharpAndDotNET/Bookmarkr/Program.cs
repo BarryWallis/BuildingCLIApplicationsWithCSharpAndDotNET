@@ -1,11 +1,12 @@
 ﻿using Bookmarkr;
-using System.CommandLine;
-using System.CommandLine.Parsing;
-using System.Text.Json;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
-using Microsoft.Extensions.Configuration;
+using System.CommandLine;
+using System.CommandLine.Parsing;
+using System.Security;
+using System.Text.Json;
 
 FreeSerilogLoggerOnShutdown();
 
@@ -102,7 +103,7 @@ builder.Services.AddSingleton<BookmarkService>()
                     IConfigurationRoot configuration = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory())
                                                                                  .AddJsonFile("appsettings.json")
                                                                                  .Build();
-                    config.ReadFrom.Configuration(configuration);
+                    _ = config.ReadFrom.Configuration(configuration);
                 });
 
 using IHost host = builder.Build();
@@ -166,7 +167,57 @@ Command AddImportCommand(Option<FileInfo> inputFileOption, Option<bool> mergeOpt
 /// <param name="result">The parsed import command result.</param>
 void OnHandleImportCommand(ParseResult result)
 {
-    string json = File.ReadAllText(result.GetRequiredValue(inputFileOption).FullName);
+    string json = string.Empty;
+    try
+    {
+        json = File.ReadAllText(result.GetRequiredValue(inputFileOption).FullName);
+    }
+    catch (ArgumentNullException ex)
+    {
+        Log.Error(ex, "Import filename should never be null");
+        return;
+    }
+    catch (ArgumentException ex)
+    {
+        Log.Error(ex, "Unknown error on import filename | {ErrorMessage}", ex.Message);
+        return;
+    }
+    catch (FileNotFoundException ex)
+    {
+        Log.Error(ex, "Import filename not found | {FileName}", ex.FileName);
+        return;
+    }
+    catch (DirectoryNotFoundException ex)
+    {
+        Log.Error(ex, "Import directory not found | {ErrorMessage}", ex.Message);
+        return;
+    }
+    catch (UnauthorizedAccessException ex)
+    {
+        Log.Error(ex, "Unauthorized access to import file | {ErrorMessage}", ex.Message);
+        return;
+    }
+    catch (PathTooLongException ex)
+    {
+        Log.Error(ex, "Import file path too long | {ErrorMessage}", ex.Message);
+        return;
+    }
+    catch (NotSupportedException ex)
+    {
+        Log.Error(ex, "Import file cannot be read | {ErrorMessage}", ex.Message);
+        return;
+    }
+    catch (SecurityException ex)
+    {
+        Log.Error(ex, "Security error while accessing import file | {ErrorMessage}", ex.Message);
+        return;
+    }
+    catch (IOException ex)
+    {
+        Log.Error(ex, "IO error while accessing import file | {ErrorMessage}", ex.Message);
+        return;
+    }
+
     List<Bookmark> bookmarks = [];
     try
     {
@@ -176,15 +227,17 @@ void OnHandleImportCommand(ParseResult result)
             BookmarkConflictModel? conflict = bookmarkService.Import(bookmark);
             if (conflict is not null)
             {
-                Log.Information($"{DateTime.Now:yyyy-MM-dd HH:mm:ss} | Bookmark updated | " +
-                    $"name changed from '{conflict.OldName}' to '{conflict.NewName}' for URL '{conflict.Url}'");
+                Log.Information("Bookmark updated | name changed from '{OldName}' to '{NewName}' for URL '{Url}'",
+                    conflict.OldName, conflict.NewName, conflict.Url);
             }
         }
     }
     catch (JsonException ex)
     {
-        Helper.ShowErrorMessage([$"The input file is not valid JSON: {ex.Message}"]);
+        Log.Error(ex, "The input file is not valid JSON | {ErrorMessage}", ex.Message);
+        return;
     }
+
     bookmarkService.Import(bookmarks, result.GetValue(mergeOption));
 }
 /// <summary>Handles the <c>link</c> command and validates that it has a supported action.</summary>
@@ -377,14 +430,14 @@ Command UpdateLinkCommand(Option<string[]> nameOption, Option<string[]> urlOptio
 /// <summary>Registers handlers that flush the Serilog logger during application shutdown.</summary>
 static void FreeSerilogLoggerOnShutdown()
 {
-     // This event is raised when the process is about to exit, 
-    // allowing you to perform cleanup tasks or save data.
-    AppDomain.CurrentDomain.ProcessExit += (s, e) => ExecuteShutdownTasks();
+    // This event is raised when the process is about to exit, 
+    // allowing you to perform cleanup tasks or save data.
+    AppDomain.CurrentDomain.ProcessExit += (s, e) => ExecuteShutdownTasks();
 
-    // This event is triggered when the user presses Ctrl+C or 
-    // Ctrl+Break. While it doesn't cover all shutdown scenarios, it's 
-    // useful for handling user-initiated terminations.
-     Console.CancelKeyPress += (s, e) => ExecuteShutdownTasks();
+    // This event is triggered when the user presses Ctrl+C or 
+    // Ctrl+Break. While it doesn't cover all shutdown scenarios, it's 
+    // useful for handling user-initiated terminations.
+    Console.CancelKeyPress += (s, e) => ExecuteShutdownTasks();
 }
 
 /// <summary>Flushes the logger and performs cleanup when the application shuts down.</summary>

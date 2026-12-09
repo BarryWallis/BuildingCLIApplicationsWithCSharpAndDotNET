@@ -120,7 +120,7 @@ internal class BookmarkService
         if (conflict is not null)
         {
             BookmarkConflictModel conflictModel = new(conflict.Name, bookmark.Name, bookmark.Url);
-            _bookmarks.Remove(conflict);
+            _ = _bookmarks.Remove(conflict);
             _bookmarks.Add(bookmark);
             return conflictModel;
         }
