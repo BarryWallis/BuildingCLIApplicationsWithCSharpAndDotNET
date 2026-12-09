@@ -1,0 +1,33 @@
+# Scope Ledger
+
+**Boundary:** All project paths listed in the current saved solution `BuildingCLIApplicationsWithCSharpAndDotNET.slnx` (full solution scope). Paths below are relative to the solution directory. Existing working-tree edits are included. Phase 1 root Bookmarkr, Phase 2 Chapter 4, and Phase 3 Chapter 5 rows with meaningful test evidence are marked `tested`; rows outside the existing-test update request have concrete deferrals; no rows remain pending. Coverage classifications are static source/test evidence, not runtime coverage.
+
+| Production source file | Coverage evidence / paired test files | Testability | Dependency layer | Status |
+|---|---|---|---|---|
+| `Chapter03/GuessingGame/Program.cs` | No existing test file/project; this request updates existing suites rather than adding Chapter 3 suites. | Medium | Top-level executable | deferred |
+| `Chapter03/helloConsole/Program.cs` | No existing test file/project; this request updates existing suites rather than adding Chapter 3 suites. | Medium | Top-level executable | deferred |
+| `Chapter04/BookMarkr/Bookmark.cs` | Bookmark properties and stored values are asserted by `BookmarkFileTests.WriteAndReadBookmarks_RoundTripsAndReplacesExistingFile`, `BookmarkFileTests.ReadBookmarks_ValidFile_ReturnsBookmarksInStoredOrder`, and `BookmarkServiceTests.AddLink_ValidBookmark_AddsBookmarkAndReportsSuccess`. | High | Leaf | tested |
+| `Chapter04/BookMarkr/BookmarkService.cs` | Service validation, add/remove/update/list behavior and persistence read/write/error paths are exercised by `Chapter04/BookMarkr.Tests/BookmarkServiceTests.cs` and `BookmarkFileTests.cs`; scoped native suite passed 32/32. | Medium | Mid-layer | tested |
+| `Chapter04/BookMarkr/Helper.cs` | Success, warning, and error output are asserted through service behavior in `Chapter04/BookMarkr.Tests/BookmarkServiceTests.cs` (including `AddLink_ValidBookmark_AddsBookmarkAndReportsSuccess`, duplicate-name warning, and blank-input errors); suite passed 32/32. | High | Leaf | tested |
+| `Chapter04/BookMarkr/Program.cs` | No direct CLI test exists in the Chapter 4 suite; its existing tests passed unchanged, and adding new CLI coverage is outside this update of existing tests. | Medium | Top-layer | deferred |
+| `Chapter05/Bookmarkr/Bookmark.cs` | Record/value behavior asserted by `Bookmark_RecordEquality_UsesAllPersistedFields` and `Bookmark_RecordEquality_DistinguishesNameAndCategory` in `Chapter05/Bookmarkr.Tests/BookmarkServiceTests.cs`; Chapter 5 native suite passed 65/65. | High | Leaf | tested |
+| `Chapter05/Bookmarkr/BookmarkService.cs` | Service state, add/remove/update, import/merge, list, and validation behavior exercised by `Chapter05/Bookmarkr.Tests/BookmarkServiceTests.cs` and `CategoryUpdateTests.cs`; native suite passed 65/65. | Medium | Mid-layer | tested |
+| `Chapter05/Bookmarkr/Helper.cs` | Output lines and console-color restoration asserted by `Helper_ShowErrorMessage_WritesEveryLineAndRestoresColor`, `Helper_ShowWarningMessage_WritesEveryLineAndRestoresColor`, and `Helper_ShowSuccessMessage_WritesEveryLineAndRestoresColor` in `Chapter05/Bookmarkr.Tests/BookmarkServiceTests.cs`; suite passed 65/65. | High | Leaf | tested |
+| `Chapter05/Bookmarkr/Program.cs` | CLI outcomes, validation, import/export, and state/file behavior asserted by `Chapter05/Bookmarkr.Tests/BookmarkBatchCommandTests.cs` and `CategoryUpdateTests.cs` (including `Add_MultipleValues_ReportsSuccessAndPositionForEachBookmark`, `UpdateLink_ChangesUrlAndPreservesOrReplacesCategory`, and `ExportCommand_WritesCurrentBookmarksAsJson`); suite passed 65/65. | Medium | Top-layer | tested |
+| `Bookmarkr/Bookmark.cs` | `Bookmark_RecordEquality_UsesAllPersistedFields`, `Bookmark_RecordEquality_DistinguishesNameAndCategory`, and service state assertions in `BookmarkServiceTests.cs`. | High | Leaf | tested |
+| `Bookmarkr/BookmarkConflictModel.cs` | Import/merge replacement and conflict outcomes are exercised by `BookmarkServiceTests.cs` (`Import_MergePreservesAndReplacesMatchingBookmarks`). | High | Leaf | tested |
+| `Bookmarkr/BookmarkService.cs` | Service state, output, merge, update, and error behavior are exercised by `BookmarkServiceTests.cs` and `CategoryUpdateTests.cs`. | Medium | Mid-layer | tested |
+| `Bookmarkr/Helper.cs` | Success/error/warning output and console-color restoration are asserted by the three `Helper_Show*Message_WritesEveryLineAndRestoresColor` tests in `BookmarkServiceTests.cs`. | High | Leaf | tested |
+| `Bookmarkr/Program.cs` | CLI output, exit codes, validation, import/export, and file-state behavior are exercised by `BookmarkBatchCommandTests.cs` and `CategoryUpdateTests.cs`; root suite passes 67/67. | Medium | Top-layer | tested |
+
+## Static Pairing Note
+The required namespace-aware Roslyn pairing analyzer ran once against the solution directory. It found 15 production `.cs` files and 9 test `.cs` files but emitted zero pairs; its strict namespace/identifier method does not recognize these tests' reflection-based assembly/type lookups. The manual pairing evidence above names the relevant test files. Treat this as a static pairing heuristic only, not line or branch coverage evidence.
+
+
+## Phase 2 — Chapter 4 Verification
+
+Reviewed all assigned existing test sources: `Chapter04/BookMarkr.Tests/BookmarkFileTests.cs`, `BookmarkServiceTests.cs`, and `MSTestSettings.cs`. The tests and assembly-level method-level parallelization setting were preserved unchanged; no concrete runtime mismatch was found. Native scoped baseline: 32/32 passed. Canonical project build: successful. Native scoped validation and final harness discovery: 32/32 passed (discovery delta 0, matching zero generated tests). `Chapter04/BookMarkr/Program.cs` remains pending because this phase assigns no CLI tests for it.
+
+## Phase 3 — Chapter 5 Verification
+
+Reviewed all assigned existing test sources: `Chapter05/Bookmarkr.Tests/BookmarkBatchCommandTests.cs`, `BookmarkServiceTests.cs`, and `CategoryUpdateTests.cs`, along with the directly used Chapter 5 CLI/service/model/helper implementations and canonical `Bookmarkr05.Tests.csproj`. No concrete failing assertion or behavior mismatch was observed, so test files and project wiring were preserved unchanged. Canonical project build succeeded. Native `Bookmarkr05.Tests` baseline and final harness discovery/execution each reported 65 tests, all passing (discovery delta 0; no tests generated).

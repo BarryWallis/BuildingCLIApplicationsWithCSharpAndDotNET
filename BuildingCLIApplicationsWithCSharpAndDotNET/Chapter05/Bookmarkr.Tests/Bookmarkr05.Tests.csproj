@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Bookmarkr\Bookmarkr.csproj" />
+    <ProjectReference Include="..\Bookmarkr\Bookmarkr05.csproj" />
   </ItemGroup>
 
 </Project>

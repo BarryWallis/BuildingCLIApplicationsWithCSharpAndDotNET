@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace BookMarkr;
+namespace Bookmarkr;
 
 /// <summary>Manages bookmarks in memory and provides explicit file read and write operations.</summary>
 internal class BookmarkService

@@ -1,4 +1,4 @@
-﻿namespace BookMarkr;
+﻿namespace Bookmarkr;
 
 /// <summary>Represents a named link held by the bookmark service.</summary>
 internal class Bookmark

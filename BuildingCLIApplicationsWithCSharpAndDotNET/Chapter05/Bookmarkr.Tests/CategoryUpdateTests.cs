@@ -2,7 +2,7 @@ using System.Collections;
 using System.Reflection;
 using System.Text.Json;
 
-namespace BookMarkr.Tests;
+namespace Bookmarkr.Tests;
 
 [TestClass]
 [DoNotParallelize]

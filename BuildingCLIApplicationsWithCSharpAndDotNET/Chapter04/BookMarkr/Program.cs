@@ -1,4 +1,4 @@
-﻿using BookMarkr;
+﻿using Bookmarkr;
 using System.CommandLine;
 
 

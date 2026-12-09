@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace BookMarkr.Tests;
+namespace Bookmarkr.Tests;
 
 [TestClass]
 [DoNotParallelize]
