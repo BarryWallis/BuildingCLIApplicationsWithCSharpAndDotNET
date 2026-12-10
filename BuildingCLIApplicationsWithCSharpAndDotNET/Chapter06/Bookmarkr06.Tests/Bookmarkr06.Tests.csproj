@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
 	<TargetFramework>net11.0</TargetFramework>
@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Bookmarkr\Bookmarkr.csproj" />
+    <ProjectReference Include="..\Bookmarkr06\Bookmarkr06.csproj" />
   </ItemGroup>
 
 </Project>

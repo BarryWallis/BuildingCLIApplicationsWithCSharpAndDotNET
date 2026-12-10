@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Bookmarkr": {
+      "commandName": "Project",
+      "commandLineArgs": "link add"
+    }
+  }
+}
