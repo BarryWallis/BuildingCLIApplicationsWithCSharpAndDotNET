@@ -9,7 +9,7 @@ internal static class Helper
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         Markup m = new(Emoji.Known.CrossMark + " [bold red]Error[/] :cross_mark:");
-        m.Centered();
+        _ = m.Centered();
         AnsiConsole.Write(m);
         AnsiConsole.WriteLine();
         foreach (string message in errorMessages)
@@ -24,7 +24,7 @@ internal static class Helper
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         Markup m = new(Emoji.Known.Warning + " [bold yellow]Warning[/] :warning:");
-        m.Centered();
+        _ = m.Centered();
         AnsiConsole.Write(m);
         AnsiConsole.WriteLine();
         foreach (string message in errorMessages)

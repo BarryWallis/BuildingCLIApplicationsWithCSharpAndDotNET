@@ -189,4 +189,9 @@ internal class BookmarkService
     {
         return [.. _bookmarks.Where(b => b.Category.ToLower().Equals(category.ToLower()))];
     }
+
+    internal Bookmark? GetBookmarkByName(string v)
+    {
+        return _bookmarks.FirstOrDefault(b => b.Name.Equals(v, StringComparison.OrdinalIgnoreCase));
+    }
 }

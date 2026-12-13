@@ -6,9 +6,9 @@ using Serilog;
 using Spectre.Console;
 using System.CommandLine;
 using System.CommandLine.Parsing;
+using System.Diagnostics;
 using System.Security;
 using System.Text.Json;
-using System.Diagnostics;
 
 FreeSerilogLoggerOnShutdown();
 
@@ -142,6 +142,9 @@ RootCommand CreateCommandLine(BookmarkService service)
     Command updateLinkCommand = UpdateLinkCommand(nameOption, urlOption, categoryOption);
     linkCommand.Subcommands.Add(updateLinkCommand);
 
+    Command showLinkCommand = ShowLinkCommand(nameOption);
+    linkCommand.Subcommands.Add(showLinkCommand);
+
     Command exportCommand = AddExportCommand(outputFileOption);
     rootCommand.Subcommands.Add(exportCommand);
 
@@ -152,6 +155,42 @@ RootCommand CreateCommandLine(BookmarkService service)
     rootCommand.Subcommands.Add(interactiveCommand);
 
     return rootCommand;
+
+}
+
+Command ShowLinkCommand(Option<string[]> nameOption)
+{
+    Command showLinkCommand = new("show", "Show details of a bookmark link")
+    {
+        nameOption
+    };
+    showLinkCommand.SetAction(OnHandleShowLinkCommand);
+    return showLinkCommand;
+}
+
+void OnHandleShowLinkCommand(ParseResult result)
+{
+    Table table = new();
+    _ = table.AddColumn("Name");
+    _ = table.AddColumn("URL");
+    _ = table.AddColumn("Category");
+
+    string[] names = result.GetRequiredValue(nameOption);
+
+    for (int i = 0; i < names.Length; i++)
+    {
+        Bookmark? bookmark = bookmarkService.GetBookmarkByName(names[i]);
+        if (bookmark is not null)
+        {
+            _ = table.AddRow(bookmark.Name, bookmark.Url, bookmark.Category);
+        }
+        else
+        {
+            Helper.ShowWarningMessage([$"Bookmark with name '{names[i]}' not found."]);
+        }
+    }
+
+    AnsiConsole.Write(table);
 
 }
 
@@ -209,21 +248,21 @@ void ViewBookmarks()
     IList<Bookmark> cars = host.Services.GetRequiredService<BookmarkService>().GetBookmarksByCategory("Cars");
     foreach (Bookmark car in cars)
     {
-        carsCategory.AddNode($"{car.Name} | {car.Url}");
+        _ = carsCategory.AddNode($"{car.Name} | {car.Url}");
     }
 
     // Add bookmarks for the Social Media category
     IList<Bookmark> socialMedias = host.Services.GetRequiredService<BookmarkService>().GetBookmarksByCategory("Social Media");
     foreach (Bookmark socialMedia in socialMedias)
     {
-        socialMediaCategory.AddNode($"{socialMedia.Name} | {socialMedia.Url}");
+        _ = socialMediaCategory.AddNode($"{socialMedia.Name} | {socialMedia.Url}");
     }
 
     // Add bookmarks for the Cooking category
     IList<Bookmark> cookings = host.Services.GetRequiredService<BookmarkService>().GetBookmarksByCategory("Cooking");
     foreach (Bookmark cooking in cookings)
     {
-        cookingCategory.AddNode($"{cooking.Name} | {cooking.Url}");
+        _ = cookingCategory.AddNode($"{cooking.Name} | {cooking.Url}");
     }
 
     // Render the tree
