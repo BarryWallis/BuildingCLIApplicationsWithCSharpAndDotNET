@@ -185,13 +185,17 @@ internal class BookmarkService
                                                                      out Uri? uri)
                                                        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 
-    internal IList<Bookmark> GetBookmarksByCategory(string category)
-    {
-        return [.. _bookmarks.Where(b => b.Category.ToLower().Equals(category.ToLower()))];
-    }
+    /// <summary>Gets bookmarks assigned to the requested category.</summary>
+    /// <param name="category">The category name to match.</param>
+    /// <returns>The bookmarks whose category matches, without regard to case.</returns>
+    internal IList<Bookmark> GetBookmarksByCategory(string category) => [.. _bookmarks.Where(b => b.Category.ToLower().Equals(category.ToLower()))];
 
-    internal Bookmark? GetBookmarkByName(string v)
-    {
-        return _bookmarks.FirstOrDefault(b => b.Name.Equals(v, StringComparison.OrdinalIgnoreCase));
-    }
+    /// <summary>Finds a bookmark by name, without regard to case.</summary>
+    /// <param name="name">The bookmark name to find.</param>
+    /// <returns>The matching bookmark, or <see langword="null"/> when no match exists.</returns>
+    internal Bookmark? GetBookmarkByName(string name) => _bookmarks.FirstOrDefault(b => b.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Gets the distinct categories assigned to the current bookmarks.</summary>
+    /// <returns>The distinct category names, or an empty list when there are no bookmarks.</returns>
+    internal IList<string> GetCategories() => _bookmarks is null || _bookmarks.Count == 0 ? [] : [.. _bookmarks.Select(static b => b.Category).Distinct()];
 }

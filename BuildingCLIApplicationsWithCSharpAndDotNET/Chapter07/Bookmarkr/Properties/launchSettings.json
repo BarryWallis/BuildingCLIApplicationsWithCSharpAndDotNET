@@ -2,7 +2,7 @@
   "profiles": {
     "Bookmarkr": {
       "commandName": "Project",
-      "commandLineArgs": "link show --name bmw barry facebook"
+      "commandLineArgs": "category change -fn BMW"
     }
   }
 }

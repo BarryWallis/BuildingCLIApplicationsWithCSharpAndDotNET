@@ -12,6 +12,20 @@ using System.Text.Json;
 
 FreeSerilogLoggerOnShutdown();
 
+
+HostApplicationBuilder builder = Host.CreateApplicationBuilder();
+builder.Services.AddSingleton<BookmarkService>()
+                .AddSerilog((config) =>
+                {
+                    IConfigurationRoot configuration = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory())
+                                                                                 .AddJsonFile("appsettings.json")
+                                                                                 .Build();
+                    _ = config.ReadFrom.Configuration(configuration);
+                });
+
+using IHost host = builder.Build();
+BookmarkService bookmarkService = host.Services.GetRequiredService<BookmarkService>();
+
 // Names and URLs are paired by position when multiple bookmarks are supplied.
 Option<string[]> nameOption = new("--name", "-n")
 {
@@ -98,19 +112,17 @@ Option<bool> mergeOption = new("--merge", "-m")
     Description = "Merge imported bookmarks with existing bookmarks",
 };
 
-HostApplicationBuilder builder = Host.CreateApplicationBuilder();
-builder.Services.AddSingleton<BookmarkService>()
-                .AddSerilog((config) =>
-                {
-                    IConfigurationRoot configuration = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory())
-                                                                                 .AddJsonFile("appsettings.json")
-                                                                                 .Build();
-                    _ = config.ReadFrom.Configuration(configuration);
-                });
-
-using IHost host = builder.Build();
-BookmarkService bookmarkService = host.Services.GetRequiredService<BookmarkService>();
-
+string[] categories = [.. bookmarkService.GetCategories()];
+Option<string[]> categoryChangeOption = new("--for-name", "-fn")
+{
+    Description = "Change the category of the bookmark with the given name",
+    Required = true,
+    AllowMultipleArgumentsPerToken = false
+};
+foreach (string category in categories)
+{
+    categoryChangeOption.CompletionSources.Add(category);
+}
 RootCommand rootCommand = CreateCommandLine(bookmarkService);
 
 // Parse the command line, invoke its selected action, and return the resulting exit code.
@@ -154,10 +166,57 @@ RootCommand CreateCommandLine(BookmarkService service)
     Command interactiveCommand = AddInteractiveCommand();
     rootCommand.Subcommands.Add(interactiveCommand);
 
+    Command categoryCommand = new("category", "Change category of a bookmark");
+    rootCommand.Subcommands.Add(categoryCommand);
+    Command categoryChangeCommand = AddCategoryChangeCommand(categoryChangeOption);
+    categoryCommand.Subcommands.Add(categoryChangeCommand);
+
+
     return rootCommand;
 
 }
 
+/// <summary>Creates the command that changes a bookmark's category.</summary>
+/// <param name="categoryChangeOption">The option containing the bookmark name.</param>
+/// <returns>The configured <c>category change</c> command.</returns>
+Command AddCategoryChangeCommand(Option<string[]> categoryChangeOption)
+{
+    Command categoryCommand = new("change", "Change category of the bookmark with the given name")
+    {
+        categoryChangeOption
+    };
+    categoryCommand.SetAction(OnHandleCategoryCommand);
+    return categoryCommand;
+}
+
+/// <summary>Handles changing a bookmark's category through an interactive prompt.</summary>
+/// <param name="result">The parsed category command result.</param>
+void OnHandleCategoryCommand(ParseResult result)
+{
+    if (result.GetValue(categoryChangeOption) is null or not { Length: 1 })
+    {
+        Helper.ShowErrorMessage(["The 'category' command requires exactly one bookmark name."]);
+        return;
+    }
+
+    string targetName = result.GetValue(categoryChangeOption)![0];
+    Bookmark? targetBookmark = bookmarkService.GetBookmarkByName(targetName);
+    if (targetBookmark is null)
+    {
+        Helper.ShowErrorMessage([$"The bookmark name, '{targetName}', cannot be found."]);
+        return;
+    }
+
+    string[] choices = [.. bookmarkService.GetCategories()];
+    string newCategory = AnsiConsole.Prompt(new SelectionPrompt<string>().Title($"[blue]Select a new category for {targetName}:[/]").AddChoices(choices));
+    bookmarkService.RemoveLink(targetName, false);
+    bookmarkService.AddLink(targetName, targetBookmark.Url, newCategory, false);
+
+}
+
+/// <summary>Creates the command that shows details for named bookmarks.</summary>
+/// <param name="nameOption">The shared option containing bookmark names.</param>
+/// <returns>The configured <c>link show</c> command.</returns>
 Command ShowLinkCommand(Option<string[]> nameOption)
 {
     Command showLinkCommand = new("show", "Show details of a bookmark link")
@@ -168,6 +227,8 @@ Command ShowLinkCommand(Option<string[]> nameOption)
     return showLinkCommand;
 }
 
+/// <summary>Displays a table containing details for the requested bookmarks.</summary>
+/// <param name="result">The parsed show-command result.</param>
 void OnHandleShowLinkCommand(ParseResult result)
 {
     Table table = new();
@@ -194,6 +255,8 @@ void OnHandleShowLinkCommand(ParseResult result)
 
 }
 
+/// <summary>Creates the command that starts the interactive bookmark menu.</summary>
+/// <returns>The configured <c>interactive</c> command.</returns>
 Command AddInteractiveCommand()
 {
     Command interactiveCommand = new("interactive", "Manage bookmarks interactively");
@@ -201,6 +264,8 @@ Command AddInteractiveCommand()
     return interactiveCommand;
 }
 
+/// <summary>Runs the interactive menu until the user chooses to exit.</summary>
+/// <param name="result">The parsed interactive-command result.</param>
 void OnHandleInteractiveCommand(ParseResult result)
 {
     bool isRunning = true;
@@ -226,6 +291,7 @@ void OnHandleInteractiveCommand(ParseResult result)
     }
 }
 
+/// <summary>Displays the available bookmarks grouped in a Spectre.Console tree.</summary>
 void ViewBookmarks()
 {
     // Create the tree
@@ -269,6 +335,7 @@ void ViewBookmarks()
     AnsiConsole.Write(root);
 }
 
+/// <summary>Exports all bookmarks from the interactive menu to a JSON lines file.</summary>
 void ExportBookmarks()
 {
     // Ask for the outputFilePath
