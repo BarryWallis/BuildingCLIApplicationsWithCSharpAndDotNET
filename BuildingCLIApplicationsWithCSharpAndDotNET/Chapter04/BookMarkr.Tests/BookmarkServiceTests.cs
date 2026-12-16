@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Reflection;
 
-namespace Bookmarkr.Tests;
+namespace Bookmarkr04.Tests;
 
 [TestClass]
 [DoNotParallelize]

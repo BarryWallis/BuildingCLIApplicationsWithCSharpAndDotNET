@@ -1,4 +1,4 @@
-namespace Bookmarkr;
+namespace Bookmarkr06;
 
 /// <summary>Manages bookmarks in memory and provides explicit file read and write operations.</summary>
 internal class BookmarkService

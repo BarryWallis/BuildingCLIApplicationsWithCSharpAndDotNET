@@ -2,7 +2,7 @@ using System.Collections;
 using System.Reflection;
 using System.Text.Json;
 
-namespace Bookmarkr.Tests;
+namespace Bookmarkr05.Tests;
 
 [TestClass]
 [DoNotParallelize]
@@ -86,7 +86,7 @@ public sealed class CategoryUpdateTests
             CommandExecution execution = CaptureCommand("link", "add", "--name", "Docs", "--url", "https://example.test/docs");
 
             Assert.AreEqual(0, execution.ExitCode);
-            StringAssert.Contains(execution.StandardOutput, "Bookmark successfully added!");
+            Assert.Contains("Bookmark successfully added!", execution.StandardOutput);
             Assert.IsFalse(File.Exists("bookmarkr.dat"));
         });
     }
@@ -146,7 +146,7 @@ public sealed class CategoryUpdateTests
             CommandExecution execution = CaptureCommand("import", "--file", "import.json", "--merge");
 
             Assert.AreEqual(0, execution.ExitCode);
-            StringAssert.Contains(execution.StandardOutput, "1 bookmarks successfully merged!");
+            Assert.Contains("1 bookmarks successfully merged!", execution.StandardOutput);
             Assert.IsFalse(File.Exists("bookmarkr.dat"));
         });
     }

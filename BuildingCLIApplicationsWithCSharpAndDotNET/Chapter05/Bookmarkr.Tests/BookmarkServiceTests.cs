@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Reflection;
 
-namespace Bookmarkr.Tests;
+namespace Bookmarkr05.Tests;
 
 [TestClass]
 [DoNotParallelize]
@@ -281,9 +281,9 @@ public sealed class BookmarkServiceTests
     public void Bookmark_RecordEquality_UsesAllPersistedFields()
     {
         Type bookmarkType = Assembly.Load("Bookmarkr").GetType("BookMarkr.Bookmark", throwOnError: true)!;
-        object first = Activator.CreateInstance(bookmarkType, new object?[] { "Docs", "https://example.test/docs", "Read later" })!;
-        object sameValues = Activator.CreateInstance(bookmarkType, new object?[] { "Docs", "https://example.test/docs", "Read later" })!;
-        object changedUrl = Activator.CreateInstance(bookmarkType, new object?[] { "Docs", "https://example.test/other", "Read later" })!;
+        object first = Activator.CreateInstance(bookmarkType, ["Docs", "https://example.test/docs", "Read later"])!;
+        object sameValues = Activator.CreateInstance(bookmarkType, ["Docs", "https://example.test/docs", "Read later"])!;
+        object changedUrl = Activator.CreateInstance(bookmarkType, ["Docs", "https://example.test/other", "Read later"])!;
 
         Assert.AreEqual(first, sameValues);
         Assert.AreNotEqual(first, changedUrl);
@@ -294,21 +294,21 @@ public sealed class BookmarkServiceTests
     [TestMethod]
     public void Helper_ShowErrorMessage_WritesEveryLineAndRestoresColor()
     {
-        AssertHelperWritesAndRestoresColor("ShowErrorMessage", new[] { "first error", "second error" }, ConsoleColor.Cyan);
+        AssertHelperWritesAndRestoresColor("ShowErrorMessage", ["first error", "second error"], ConsoleColor.Cyan);
     }
 
     /// <summary>Verifies warning messages are written and the previous console color is restored.</summary>
     [TestMethod]
     public void Helper_ShowWarningMessage_WritesEveryLineAndRestoresColor()
     {
-        AssertHelperWritesAndRestoresColor("ShowWarningMessage", new[] { "first warning", "second warning" }, ConsoleColor.Magenta);
+        AssertHelperWritesAndRestoresColor("ShowWarningMessage", ["first warning", "second warning"], ConsoleColor.Magenta);
     }
 
     /// <summary>Verifies success messages are written and the previous console color is restored.</summary>
     [TestMethod]
     public void Helper_ShowSuccessMessage_WritesEveryLineAndRestoresColor()
     {
-        AssertHelperWritesAndRestoresColor("ShowSuccessMessage", new[] { "first success", "second success" }, ConsoleColor.Blue);
+        AssertHelperWritesAndRestoresColor("ShowSuccessMessage", ["first success", "second success"], ConsoleColor.Blue);
     }
 
     /// <summary>Verifies updating a non-final bookmark moves it to the end and retains its category.</summary>
@@ -357,7 +357,7 @@ public sealed class BookmarkServiceTests
             {
                 Console.ForegroundColor = testColor;
             }
-            string output = Capture(() => helperType.GetMethod(methodName, BindingFlags.Public | BindingFlags.Static)!.Invoke(null, new object?[] { messages }));
+            string output = Capture(() => helperType.GetMethod(methodName, BindingFlags.Public | BindingFlags.Static)!.Invoke(null, [messages]));
             Assert.AreEqual(string.Join(NewLine, messages) + NewLine, output);
             if (colorCanBeSet)
             {
@@ -478,10 +478,10 @@ public sealed class BookmarkServiceTests
     public void Bookmark_RecordEquality_DistinguishesNameAndCategory()
     {
         Type bookmarkType = Assembly.Load("Bookmarkr").GetType("BookMarkr.Bookmark", throwOnError: true)!;
-        object original = Activator.CreateInstance(bookmarkType, new object?[] { "Docs", "https://example.test/docs", "Read later" })!;
-        object sameValues = Activator.CreateInstance(bookmarkType, new object?[] { "Docs", "https://example.test/docs", "Read later" })!;
-        object changedName = Activator.CreateInstance(bookmarkType, new object?[] { "Other", "https://example.test/docs", "Read later" })!;
-        object changedCategory = Activator.CreateInstance(bookmarkType, new object?[] { "Docs", "https://example.test/docs", "Cooking" })!;
+        object original = Activator.CreateInstance(bookmarkType, ["Docs", "https://example.test/docs", "Read later"])!;
+        object sameValues = Activator.CreateInstance(bookmarkType, ["Docs", "https://example.test/docs", "Read later"])!;
+        object changedName = Activator.CreateInstance(bookmarkType, ["Other", "https://example.test/docs", "Read later"])!;
+        object changedCategory = Activator.CreateInstance(bookmarkType, ["Docs", "https://example.test/docs", "Cooking"])!;
 
         Assert.AreEqual(original, sameValues);
         Assert.AreNotEqual(original, changedName);

@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace Bookmarkr.Tests;
+namespace Bookmarkr05.Tests;
 
 [TestClass]
 [DoNotParallelize]
@@ -19,7 +19,7 @@ public sealed class BookmarkBatchCommandTests
             Assert.AreEqual(0, execution.ExitCode);
             string[] expectedLines = ["Bookmark successfully added!", "1", "1", "Bookmark successfully added!", "2", "2"];
             string[] actualLines = execution.StandardOutput.Split([Environment.NewLine], StringSplitOptions.RemoveEmptyEntries);
-            CollectionAssert.AreEqual(expectedLines, actualLines);
+            Assert.AreSequenceEqual(expectedLines, actualLines);
             Assert.IsFalse(File.Exists("bookmarkr.dat"));
         });
     }
@@ -119,7 +119,7 @@ public sealed class BookmarkBatchCommandTests
             CommandExecution execution = CaptureCommand("link", "remove", "--name", "Missing");
 
             Assert.AreEqual(0, execution.ExitCode);
-            StringAssert.Contains(execution.StandardOutput, "No link with the name 'Missing' exists.");
+            Assert.Contains("No link with the name 'Missing' exists.", execution.StandardOutput);
             Assert.IsFalse(File.Exists("bookmarkr.dat"));
         });
     }
@@ -133,7 +133,7 @@ public sealed class BookmarkBatchCommandTests
             CommandExecution execution = CaptureCommand("link", "update", "--name", "Missing", "--url", "https://example.test/updated");
 
             Assert.AreEqual(0, execution.ExitCode);
-            StringAssert.Contains(execution.StandardOutput, "The 'name' to be updated cannot be found.");
+            Assert.Contains("The 'name' to be updated cannot be found.", execution.StandardOutput);
             Assert.IsFalse(File.Exists("bookmarkr.dat"));
         });
     }
@@ -147,9 +147,8 @@ public sealed class BookmarkBatchCommandTests
             CommandExecution execution = CaptureCommand("link", "add", "--name", "Email", "--url", "mailto:team@example.test");
 
             Assert.AreEqual(0, execution.ExitCode);
-            CollectionAssert.AreEqual(
-                new[] { "Bookmark successfully added!", "1" },
-                execution.StandardOutput.Split([Environment.NewLine], StringSplitOptions.RemoveEmptyEntries));
+            Assert.AreSequenceEqual(
+                ["Bookmark successfully added!", "1"], execution.StandardOutput.Split([Environment.NewLine], StringSplitOptions.RemoveEmptyEntries));
             Assert.IsFalse(File.Exists("bookmarkr.dat"));
         });
     }
