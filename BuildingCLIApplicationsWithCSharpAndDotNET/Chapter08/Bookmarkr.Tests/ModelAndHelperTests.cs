@@ -1,8 +1,9 @@
-using System.Reflection;
 using Spectre.Console;
+using System.Reflection;
 
 namespace Bookmarkr.Tests;
 
+/// <summary>Verifies bookmark models and shared console helper behavior.</summary>
 [TestClass]
 [DoNotParallelize]
 public sealed class ModelAndHelperTests
@@ -14,6 +15,7 @@ public sealed class ModelAndHelperTests
 
     /// <summary>Verifies bookmark record equality uses the name, URL, and category.</summary>
     [TestMethod]
+
     public void Bookmark_RecordEquality_UsesNameUrlAndCategory()
     {
         Type bookmarkType = Application.GetType("Bookmarkr.Bookmark", throwOnError: true)!;
@@ -34,6 +36,7 @@ public sealed class ModelAndHelperTests
 
     /// <summary>Verifies bookmark conflict record equality uses every field.</summary>
     [TestMethod]
+
     public void BookmarkConflictModel_RecordEquality_UsesAllFields()
     {
         Type conflictType = Application.GetType("Bookmarkr.BookmarkConflictModel", throwOnError: true)!;
@@ -54,6 +57,7 @@ public sealed class ModelAndHelperTests
 
     /// <summary>Verifies the error helper writes each supplied message.</summary>
     [TestMethod]
+
     public void Helper_ShowErrorMessage_WritesEveryMessage()
     {
         AssertMessageMethod("ShowErrorMessage", ErrorMessages, "Error");
@@ -61,6 +65,7 @@ public sealed class ModelAndHelperTests
 
     /// <summary>Verifies the warning helper writes each supplied message.</summary>
     [TestMethod]
+
     public void Helper_ShowWarningMessage_WritesEveryMessage()
     {
         AssertMessageMethod("ShowWarningMessage", WarningMessages, "Warning");
@@ -68,6 +73,7 @@ public sealed class ModelAndHelperTests
 
     /// <summary>Verifies the success helper writes each supplied message.</summary>
     [TestMethod]
+
     public void Helper_ShowSuccessMessage_WritesEveryMessage()
     {
         AssertMessageMethod("ShowSuccessMessage", SuccessMessages, "SUCCESS");

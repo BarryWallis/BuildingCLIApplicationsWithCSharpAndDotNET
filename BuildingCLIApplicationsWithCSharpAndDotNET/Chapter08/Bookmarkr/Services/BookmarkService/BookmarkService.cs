@@ -1,6 +1,9 @@
+using Spectre.Console;
+using System.Text.Json;
+
 namespace Bookmarkr.Services.BookmarkService;
 
-/// <summary>Manages bookmarks in memory and provides explicit file read and write operations.</summary>
+/// <summary>Manages bookmark storage, categories, and import/export operations.</summary>
 public class BookmarkService : IBookmarkService
 {
     private const string BookmarkFileName = "bookmarkr.dat";
@@ -18,6 +21,7 @@ public class BookmarkService : IBookmarkService
         new Bookmark ( "Facebook", "https://www.facebook.com/", "Social Media" ),
         new Bookmark ( "APress", "https://apress.com/", "Tech Books" ),
         new Bookmark ( "LinkedIn", "https://www.linkedin.com/", "Social Media" ),
+
         new Bookmark ( "Mercedes-Benz", "https://www.mercedes-benz.com/", "Cars" )
     ];
 
@@ -75,7 +79,7 @@ public class BookmarkService : IBookmarkService
     /// <summary>Updates an existing link, matched by name regardless of case.</summary>
     /// <param name="name">The name of the bookmark to update.</param>
     /// <param name="url">The replacement destination URL; it is checked for blankness but not URL validity.</param>
-    /// <param name="category">The replacement category, or null to keep the current category.</param>
+    /// <param name="category">The replacement category, or <see langword="null"/> to keep the current category.</param>
     public void UpdateLink(string name, string url, string? category)
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -198,4 +202,99 @@ public class BookmarkService : IBookmarkService
     /// <summary>Gets the distinct categories assigned to the current bookmarks.</summary>
     /// <returns>The distinct category names, or an empty list when there are no bookmarks.</returns>
     public IList<string> GetCategories() => _bookmarks is null || _bookmarks.Count == 0 ? [] : [.. _bookmarks.Select(static b => b.Category).Distinct()];
+
+    /// <summary>Prompts for a path and exports all bookmarks with progress feedback.</summary>
+    public void ExportBookmarks()
+    {
+        // Ask for the outputFilePath
+        string outputFilePath = AnsiConsole.Prompt(new TextPrompt<string>("Please provide the output file name (default: 'bookmarks.json')").DefaultValue("bookmarks.json"));
+
+        // Export the bookmarks to the specified file, while showing progress.
+        AnsiConsole.Progress()
+                   .AutoRefresh(true)       // Turns on auto refresh
+                   .AutoClear(false)        // Avoids removing the task list when completed
+                   .HideCompleted(false)    // Avoids hiding tasks as they are completed
+                   .Columns([new TaskDescriptionColumn(),    // Shows the task description
+
+                             new ProgressBarColumn(),        // Shows the progress bar
+                             new PercentageColumn(),         // Shows the current percentage
+                             new RemainingTimeColumn(),      // Shows the remaining time
+                             new SpinnerColumn(),            // Shows the spinner, indicating that the operation is ongoing
+                            ])
+                   .Start(context =>
+                   {
+                       // Get the list of all bookmarks
+                       IList<Bookmark> bookmarks = GetBookmarks();
+
+                       // Export the bookmarks to the file
+                       // 1. Create the task
+                       ProgressTask? task = context.AddTask("[yellow]exporting all bookmarks to file...[/]");
+
+                       // 2. Set the total steps for the progress bar
+                       task.MaxValue = bookmarks.Count;
+
+                       // 3. Open the file for writing
+                       using StreamWriter writer = new(outputFilePath);
+                       while (!context.IsFinished)
+                       {
+                           foreach (Bookmark bookmark in bookmarks)
+                           {
+                               // 3.1. Serialize the current bookmark as JSON and write it to the file asynchronously
+                               writer.WriteLine(JsonSerializer.Serialize(bookmark));
+
+                               // 3.2. Increment the progress bar
+                               task.Increment(1);
+
+                               // 3.3. Slow down the process so we can see the progress (since this operation is not that much time-consuming)
+                               Thread.Sleep(1500);
+                           }
+                       }
+                   });
+        AnsiConsole.MarkupLine("[green]All bookmarks have been successfully exported![/]");
+    }
+
+    /// <summary>Displays bookmarks grouped by category in a Spectre.Console tree.</summary>
+    public void ViewBookmarks()
+    {
+        // Create the tree
+        Tree root = new("Bookmarks");
+
+        // Add some nodes
+        TreeNode techBooksCategory = root.AddNode("[yellow]Tech Books[/]");
+        TreeNode carsCategory = root.AddNode("[yellow]Cars[/]");
+        TreeNode socialMediaCategory = root.AddNode("[yellow]Social Media[/]");
+        TreeNode cookingCategory = root.AddNode("[yellow]Cooking[/]");
+
+        // add bookmarks for the Tech Book category
+        IList<Bookmark> techBooks = GetBookmarksByCategory("Tech Books");
+        foreach (Bookmark techBook in techBooks)
+        {
+            _ = techBooksCategory.AddNode($"{techBook.Name} | {techBook.Url}");
+        }
+
+        // Add bookmarks for the Cars category
+        IList<Bookmark> cars = GetBookmarksByCategory("Cars");
+        foreach (Bookmark car in cars)
+        {
+            _ = carsCategory.AddNode($"{car.Name} | {car.Url}");
+        }
+
+        // Add bookmarks for the Social Media category
+        IList<Bookmark> socialMedias = GetBookmarksByCategory("Social Media");
+        foreach (Bookmark socialMedia in socialMedias)
+        {
+            _ = socialMediaCategory.AddNode($"{socialMedia.Name} | {socialMedia.Url}");
+        }
+
+        // Add bookmarks for the Cooking category
+        IList<Bookmark> cookings = GetBookmarksByCategory("Cooking");
+        foreach (Bookmark cooking in cookings)
+        {
+            _ = cookingCategory.AddNode($"{cooking.Name} | {cooking.Url}");
+        }
+
+        // Render the tree
+        AnsiConsole.Write(root);
+    }
+
 }

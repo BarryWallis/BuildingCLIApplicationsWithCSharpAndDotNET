@@ -4,6 +4,7 @@ using System.Text.Json;
 
 namespace Bookmarkr.Tests;
 
+/// <summary>Verifies command registration, parsing, validation, and command-line behavior.</summary>
 [TestClass]
 [DoNotParallelize]
 public sealed class CommandTests
@@ -11,7 +12,9 @@ public sealed class CommandTests
     private static readonly Assembly Application = Assembly.Load("Bookmarkr");
     private static readonly string NewLine = Environment.NewLine;
 
+    /// <summary>Verifies the root command prints greeting scenario.</summary>
     [TestMethod]
+
     public void RootCommand_PrintsGreeting()
     {
         InTemporaryDirectory(() =>
@@ -23,7 +26,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the root help shows usage scenario.</summary>
     [TestMethod]
+
     public void RootHelp_ShowsUsage()
     {
         InTemporaryDirectory(() =>
@@ -35,7 +40,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the link without action reports error scenario.</summary>
     [TestMethod]
+
     public void LinkWithoutAction_ReportsError()
     {
         InTemporaryDirectory(() =>
@@ -47,7 +54,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the link list prints seed bookmarks in order scenario.</summary>
     [TestMethod]
+
     public void LinkList_PrintsSeedBookmarksInOrder()
     {
         InTemporaryDirectory(() =>
@@ -61,7 +70,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the add link adds bookmark and reports new total scenario.</summary>
     [TestMethod]
+
     public void AddLink_AddsBookmarkAndReportsNewTotal()
     {
         InTemporaryDirectory(() =>
@@ -74,7 +85,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the add link accepts absolute non web url scenario.</summary>
     [TestMethod]
+
     public void AddLink_AcceptsAbsoluteNonWebUrl()
     {
         InTemporaryDirectory(() =>
@@ -87,7 +100,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the add link batch pairs values and accepts one shared category scenario.</summary>
     [TestMethod]
+
     public void AddLink_BatchPairsValuesAndAcceptsOneSharedCategory()
     {
         InTemporaryDirectory(() =>
@@ -101,6 +116,7 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Rejects invalid add batches before executing the command.</summary>
     [TestMethod]
     [DataRow("urlCount")]
     [DataRow("categoryCount")]
@@ -128,7 +144,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the update link existing bookmark reports success scenario.</summary>
     [TestMethod]
+
     public void UpdateLink_ExistingBookmark_ReportsSuccess()
     {
         InTemporaryDirectory(() =>
@@ -140,7 +158,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the update link batch pairs names urls and categories scenario.</summary>
     [TestMethod]
+
     public void UpdateLink_BatchPairsNamesUrlsAndCategories()
     {
         InTemporaryDirectory(() =>
@@ -154,6 +174,7 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Rejects update batches whose URL or category counts do not match the names.</summary>
     [TestMethod]
     [DataRow("urlCount")]
     [DataRow("categoryCount")]
@@ -172,7 +193,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the remove link existing bookmark reports success scenario.</summary>
     [TestMethod]
+
     public void RemoveLink_ExistingBookmark_ReportsSuccess()
     {
         InTemporaryDirectory(() =>
@@ -184,7 +207,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the remove link multiple names invokes removal for each name scenario.</summary>
     [TestMethod]
+
     public void RemoveLink_MultipleNames_InvokesRemovalForEachName()
     {
         InTemporaryDirectory(() =>
@@ -196,7 +221,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the show link prints requested bookmark and warns for missing name scenario.</summary>
     [TestMethod]
+
     public void ShowLink_PrintsRequestedBookmarkAndWarnsForMissingName()
     {
         InTemporaryDirectory(() =>
@@ -210,7 +237,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the export writes all bookmarks as json scenario.</summary>
     [TestMethod]
+
     public void Export_WritesAllBookmarksAsJson()
     {
         InTemporaryDirectory(() =>
@@ -225,7 +254,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the export path containing directory reports invalid file name scenario.</summary>
     [TestMethod]
+
     public void Export_PathContainingDirectory_ReportsInvalidFileName()
     {
         InTemporaryDirectory(() =>
@@ -239,7 +270,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the export existing directory reports access failure scenario.</summary>
     [TestMethod]
+
     public void Export_ExistingDirectory_ReportsAccessFailure()
     {
         InTemporaryDirectory(static () =>
@@ -252,7 +285,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the export requires output file scenario.</summary>
     [TestMethod]
+
     public void Export_RequiresOutputFile()
     {
         InTemporaryDirectory(() =>
@@ -264,7 +299,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the import valid file loads bookmarks and reports count scenario.</summary>
     [TestMethod]
+
     public void Import_ValidFile_LoadsBookmarksAndReportsCount()
     {
         InTemporaryDirectory(() =>
@@ -277,7 +314,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the import merge option reports merged count scenario.</summary>
     [TestMethod]
+
     public void Import_MergeOption_ReportsMergedCount()
     {
         InTemporaryDirectory(() =>
@@ -290,7 +329,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the import invalid json is handled without escaping exception scenario.</summary>
     [TestMethod]
+
     public void Import_InvalidJson_IsHandledWithoutEscapingException()
     {
         InTemporaryDirectory(() =>
@@ -303,7 +344,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the import non web bookmark is skipped scenario.</summary>
     [TestMethod]
+
     public void Import_NonWebBookmark_IsSkipped()
     {
         InTemporaryDirectory(() =>
@@ -318,7 +361,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the import existing only option rejects missing file scenario.</summary>
     [TestMethod]
+
     public void Import_ExistingOnlyOptionRejectsMissingFile()
     {
         InTemporaryDirectory(() =>
@@ -330,7 +375,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the category change missing name reports error without prompt scenario.</summary>
     [TestMethod]
+
     public void CategoryChange_MissingName_ReportsErrorWithoutPrompt()
     {
         InTemporaryDirectory(() =>
@@ -342,6 +389,9 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Invokes the application entry point and captures its exit code and console output.</summary>
+    /// <param name="arguments">The command-line arguments to pass to the application.</param>
+    /// <returns>The exit code and captured standard output and error.</returns>
     private static CommandExecution InvokeCommand(params string[] arguments)
     {
         TextWriter originalOutput = Console.Out;
@@ -370,6 +420,8 @@ public sealed class CommandTests
         }
     }
 
+    /// <summary>Runs an action in an isolated temporary working directory and restores the original directory.</summary>
+    /// <param name="action">The test action to execute.</param>
     private static void InTemporaryDirectory(Action action)
     {
         string originalDirectory = Directory.GetCurrentDirectory();
@@ -388,6 +440,10 @@ public sealed class CommandTests
         }
     }
 
+    /// <summary>Counts non-overlapping occurrences of a string.</summary>
+    /// <param name="text">The text to search.</param>
+    /// <param name="value">The substring to count.</param>
+    /// <returns>The number of occurrences found.</returns>
     private static int CountOccurrences(string text, string value)
     {
         int count = 0;
@@ -400,5 +456,6 @@ public sealed class CommandTests
         return count;
     }
 
+    /// <summary>Captures the exit code and console streams produced by a command invocation.</summary>
     private sealed record CommandExecution(int ExitCode, string StandardOutput, string StandardError);
 }

@@ -1,44 +1,43 @@
-﻿using Bookmarkr.Services.BookmarkService;
+using Bookmarkr.Options;
+using Bookmarkr.Services.BookmarkService;
 using System.CommandLine;
 using System.Text.Json;
 
-namespace Bookmarkr.Commands.Export;
+namespace Bookmarkr.Commands;
 
+/// <summary>Defines the command that exports bookmarks to a JSON file.</summary>
 internal class ExportCommand : Command
 {
-    #region Properties
-    private readonly IBookmarkService bookmarkService;
-    private readonly JsonSerializerOptions jsonSerializerOptions = new() { WriteIndented = true };
-    #endregion
+    private readonly IBookmarkService _bookmarkService;
+    private readonly JsonSerializerOptions _jsonSerializerOptions = new() { WriteIndented = true };
 
-    #region Options
-    private readonly Option<FileInfo> outputFileOption = new Option<FileInfo>("--file", "-f")
+    /// <summary>Creates the export command and registers its output-file option.</summary>
+    /// <param name="bookmarkService">The service providing bookmarks to export.</param>
+    /// <param name="addTo">The command that receives this subcommand.</param>
+    public ExportCommand(IBookmarkService bookmarkService, Command addTo) : base("export", "Export all bookmarks to a file")
     {
-        Description = "The output file to which bookmarks are written",
-        Required = true,
-    }.AcceptLegalFileNamesOnly();
-    #endregion
-
-    #region Constructor
-    public ExportCommand(IBookmarkService theBookmarkService, string name, string? description = null) : base(name, description)
-    {
-        bookmarkService = theBookmarkService;
+        _bookmarkService = bookmarkService;
+        OutputFileOption outputFileOption = new();
         Add(outputFileOption);
         SetAction(async (parseResult, cancellationToken) =>
         {
             FileInfo outputFileInfo = parseResult.GetRequiredValue(outputFileOption);
+
             await OnExportCommandAsync(outputFileInfo, cancellationToken);
         });
-    }
-    #endregion
 
-    #region Handler
+        addTo.Subcommands.Add(this);
+    }
+
+    /// <summary>Serializes and writes all bookmarks to the requested output file.</summary>
+    /// <param name="outputFileInfo">The destination file.</param>
+    /// <param name="cancellationToken">The token used to cancel the write.</param>
     private async Task OnExportCommandAsync(FileInfo outputFileInfo, CancellationToken cancellationToken)
     {
         try
         {
-            IList<Bookmark> bookmarks = bookmarkService.GetBookmarks();
-            string json = JsonSerializer.Serialize(bookmarks, jsonSerializerOptions);
+            IList<Bookmark> bookmarks = _bookmarkService.GetBookmarks();
+            string json = JsonSerializer.Serialize(bookmarks, _jsonSerializerOptions);
             await File.WriteAllTextAsync(outputFileInfo.FullName, json, cancellationToken);
             Helper.ShowSuccessMessage([$"{bookmarks.Count} bookmarks exported."]);
         }
@@ -69,6 +68,4 @@ internal class ExportCommand : Command
             Helper.ShowErrorMessage([$"An unexpected exception has occurred: {ex.Message}"]);
         }
     }
-    #endregion
-
 }

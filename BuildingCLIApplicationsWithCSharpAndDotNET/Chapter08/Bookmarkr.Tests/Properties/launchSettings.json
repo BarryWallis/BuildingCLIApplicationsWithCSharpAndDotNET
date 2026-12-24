@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Bookmarkr.Tests": {
+      "commandName": "Project",
+      "commandLineArgs": "import --file input.json\r\n"
+    }
+  }
+}

@@ -1,6 +1,6 @@
-﻿using Spectre.Console;
+using Spectre.Console;
 
-/// <summary>Writes status messages in severity-specific colors and restores the previous console color.</summary>
+/// <summary>Provides shared console formatting helpers for status and error messages.</summary>
 internal static class Helper
 {
     /// <summary>Writes each error message in red.</summary>
