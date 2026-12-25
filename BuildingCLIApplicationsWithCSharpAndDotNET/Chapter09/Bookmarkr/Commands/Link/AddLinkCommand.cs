@@ -13,7 +13,9 @@ internal class AddLinkCommand : Command
     private readonly UrlOption _urlOption = new();
     private readonly CategoryOption _categoryOption = new();
 
-    /// <summary>Initializes a new instance of the AddLinkCommand class.</summary>
+    /// <summary>Creates and registers the bookmark-add command.</summary>
+    /// <param name="bookmarkService">The service used to add bookmarks.</param>
+    /// <param name="addToCommand">The command that receives this subcommand.</param>
     public AddLinkCommand(IBookmarkService bookmarkService, Command addToCommand) : base("add", "Add a new bookmark link")
     {
         _bookmarkService = bookmarkService;

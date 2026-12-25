@@ -1,4 +1,3 @@
-using Bookmarkr;
 using Bookmarkr.Options;
 using Bookmarkr.Services.BookmarkService;
 using Spectre.Console;

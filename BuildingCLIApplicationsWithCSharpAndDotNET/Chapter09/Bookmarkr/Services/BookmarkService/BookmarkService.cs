@@ -297,5 +297,6 @@ public class BookmarkService : IBookmarkService
         AnsiConsole.Write(root);
     }
 
+    /// <summary>Removes every bookmark from the in-memory collection.</summary>
     public void ClearAllBookmarks() => _bookmarks.Clear();
 }

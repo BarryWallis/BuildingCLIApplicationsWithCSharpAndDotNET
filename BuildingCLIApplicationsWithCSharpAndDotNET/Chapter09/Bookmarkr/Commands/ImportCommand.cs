@@ -1,4 +1,3 @@
-using Bookmarkr;
 using Bookmarkr.Options;
 using Bookmarkr.Services.BookmarkService;
 using Serilog;
@@ -15,7 +14,9 @@ internal class ImportCommand : Command
     private readonly InputFileOption _inputFileOption = new();
     private readonly MergeOption _mergeOption = new();
 
-    /// <summary>Initializes a new instance of the ImportCommand class.</summary>
+    /// <summary>Creates and registers the bookmark import command.</summary>
+    /// <param name="bookmarkService">The service used to import bookmarks.</param>
+    /// <param name="addTo">The command that receives this subcommand.</param>
     public ImportCommand(IBookmarkService bookmarkService, Command addTo) : base("import", "Import all bookmarks from a file")
     {
         _bookmarkService = bookmarkService;

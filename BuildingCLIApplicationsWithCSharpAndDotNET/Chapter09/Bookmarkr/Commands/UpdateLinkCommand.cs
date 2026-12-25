@@ -14,7 +14,9 @@ internal class UpdateLinkCommand : Command
     private readonly CategoryOption _categoryOption = new();
     private readonly CategoryChangeOption _categoryChangeOption;
 
-    /// <summary>Initializes a new instance of the UpdateLinkCommand class.</summary>
+    /// <summary>Creates and registers the bookmark-update command.</summary>
+    /// <param name="bookmarkService">The service used to update bookmarks.</param>
+    /// <param name="addTo">The command that receives this subcommand.</param>
     public UpdateLinkCommand(IBookmarkService bookmarkService, Command addTo) : base("update", "Update an existing bookmark link")
     {
         _bookmarkService = bookmarkService;

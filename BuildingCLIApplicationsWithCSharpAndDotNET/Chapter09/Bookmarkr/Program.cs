@@ -1,6 +1,7 @@
 using Bookmarkr.Commands;
 using Bookmarkr.Commands.Category;
 using Bookmarkr.Commands.Link;
+using Bookmarkr.ServiceAgents.BookmarkrSyncrServiceAgent;
 using Bookmarkr.Services.BookmarkService;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +16,7 @@ HostApplicationBuilder builder = Host.CreateApplicationBuilder();
 const string clientName = "bookmarkrSyncr";
 
 builder.Services.AddSingleton<IBookmarkService, BookmarkService>()
+                .AddScoped<IBookmarkrSyncrServiceAgent, BookmarkrSyncrServiceAgent>()
                 .AddSerilog((config) =>
                 {
                     IConfigurationRoot configuration = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory())
@@ -31,7 +33,7 @@ builder.Services.AddSingleton<IBookmarkService, BookmarkService>()
 
 using IHost host = builder.Build();
 IBookmarkService bookmarkService = host.Services.GetRequiredService<IBookmarkService>();
-IHttpClientFactory clientFactory = host.Services.GetRequiredService<IHttpClientFactory>();
+IBookmarkrSyncrServiceAgent bookmarkrSyncrServiceAgent = host.Services.GetRequiredService<IBookmarkrSyncrServiceAgent>();
 
 // The root action runs when no subcommand is selected.
 RootCommand rootCommand = [with("Bookmarkr is a bookmark manager provided as a CLI application.")];
@@ -50,7 +52,7 @@ ImportCommand importCommand = new(bookmarkService, rootCommand);
 CategoryCommand categoryCommand = new(rootCommand);
 CategoryChangeCommand categoryChangeCommand = new(bookmarkService, categoryCommand);
 InteractiveCommand interactiveCommand = new(bookmarkService, rootCommand);
-SyncCommand syncCommand = new(clientFactory, bookmarkService, rootCommand, clientName);
+SyncCommand syncCommand = new(bookmarkrSyncrServiceAgent, bookmarkService, rootCommand);
 
 // Parse the command line, invoke its selected action, and return the resulting exit code.
 int exitStatus = await rootCommand.Parse(args).InvokeAsync();

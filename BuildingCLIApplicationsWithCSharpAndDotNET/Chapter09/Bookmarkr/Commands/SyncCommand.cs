@@ -1,60 +1,44 @@
-﻿using Bookmarkr.Services.BookmarkService;
+﻿using Bookmarkr.ServiceAgents.BookmarkrSyncrServiceAgent;
+using Bookmarkr.Services.BookmarkService;
 using Serilog;
 using System.CommandLine;
-using System.Net;
-using System.Text;
-using System.Text.Json;
 
 namespace Bookmarkr.Commands;
 
+/// <summary>Defines the command that synchronizes local bookmarks with the remote bookmark store.</summary>
 internal class SyncCommand : Command
 {
-    private readonly IBookmarkService _service;
-    private readonly IHttpClientFactory _clientFactory;
-    private readonly JsonSerializerOptions jsonSerializerOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
-    private readonly string _clientName;
+    private readonly IBookmarkService _bookmarkService;
+    private readonly IBookmarkrSyncrServiceAgent _bookmarkrSyncrServiceAgent;
 
 
-    public SyncCommand(IHttpClientFactory clientFactory, IBookmarkService service, Command addTo, string clientName) : base("sync", "sync local and remote bookmark stores")
+    /// <summary>Creates and registers the bookmark synchronization command.</summary>
+    /// <param name="bookmarkrSyncrServiceAgent">The remote synchronization service.</param>
+    /// <param name="bookmarkService">The local bookmark service.</param>
+    /// <param name="addTo">The command that receives this subcommand.</param>
+    public SyncCommand(IBookmarkrSyncrServiceAgent bookmarkrSyncrServiceAgent, IBookmarkService bookmarkService, Command addTo) : base("sync", "sync local and remote bookmark stores")
     {
-        _service = service;
-        _clientFactory = clientFactory;
-        _clientName = clientName;
+        _bookmarkService = bookmarkService;
+        _bookmarkrSyncrServiceAgent = bookmarkrSyncrServiceAgent;
         SetAction(OnSyncCommandAsync);
         addTo.Subcommands.Add(this);
     }
 
+    /// <summary>Synchronizes bookmarks, replaces local data with the merged result, and logs failures.</summary>
+    /// <param name="result">The parsed sync-command result.</param>
     private async Task OnSyncCommandAsync(ParseResult result)
     {
-        IList<Bookmark> retrievedBookmarks = _service.GetBookmarks();
-        string serializedRetrievedBookmarks = JsonSerializer.Serialize(retrievedBookmarks);
-        StringContent content = new(serializedRetrievedBookmarks, Encoding.UTF8, "application/json");
-        HttpClient client = _clientFactory.CreateClient(_clientName);
-        HttpResponseMessage response = await client.PostAsync("sync", content);
-        if (response.IsSuccessStatusCode)
+        IList<Bookmark> retrievedBookmarks = _bookmarkService.GetBookmarks();
+        try
         {
-            List<Bookmark>? mergedBookmarks = await JsonSerializer.DeserializeAsync<List<Bookmark>>(await response.Content.ReadAsStreamAsync(), jsonSerializerOptions);
-            _service.ClearAllBookmarks();
-            _service.Import(mergedBookmarks is null ? [] : mergedBookmarks);
+            List<Bookmark> mergedBookmarks = (List<Bookmark>)await _bookmarkrSyncrServiceAgent.SyncBookmarksAsync(retrievedBookmarks);
+            _bookmarkService.ClearAllBookmarks();
+            _bookmarkService.Import(mergedBookmarks);
             Log.Information("Successfully synced bookmarks");
         }
-        else
+        catch (HttpRequestException ex)
         {
-            switch (response.StatusCode)
-            {
-                case HttpStatusCode.NotFound:
-                    Log.Error("Resource not found"); break;
-                case HttpStatusCode.Unauthorized:
-                    Log.Error("Unauthorized access"); break;
-                default:
-                    string error = await response.Content.
-                    ReadAsStringAsync();
-                    Log.Error($"Failed to sync bookmarks | {error}");
-                    break;
-            }
+            Log.Error(ex.Message);
         }
     }
 }
