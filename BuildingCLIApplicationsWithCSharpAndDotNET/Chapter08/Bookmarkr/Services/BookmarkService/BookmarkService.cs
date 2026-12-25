@@ -1,7 +1,8 @@
+using Bookmarkr08;
 using Spectre.Console;
 using System.Text.Json;
 
-namespace Bookmarkr.Services.BookmarkService;
+namespace Bookmarkr08.Services.BookmarkService;
 
 /// <summary>Manages bookmark storage, categories, and import/export operations.</summary>
 public class BookmarkService : IBookmarkService

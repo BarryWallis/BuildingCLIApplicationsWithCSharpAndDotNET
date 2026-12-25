@@ -1,7 +1,7 @@
-using Bookmarkr.Commands;
-using Bookmarkr.Commands.Category;
-using Bookmarkr.Commands.Link;
-using Bookmarkr.Services.BookmarkService;
+using Bookmarkr08.Commands;
+using Bookmarkr08.Commands.Category;
+using Bookmarkr08.Commands.Link;
+using Bookmarkr08.Services.BookmarkService;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;

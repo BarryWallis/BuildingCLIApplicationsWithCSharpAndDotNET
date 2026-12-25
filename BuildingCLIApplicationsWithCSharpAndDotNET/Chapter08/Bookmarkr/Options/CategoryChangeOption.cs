@@ -1,7 +1,7 @@
-using Bookmarkr.Services.BookmarkService;
+using Bookmarkr08.Services.BookmarkService;
 using System.CommandLine;
 
-namespace Bookmarkr.Options;
+namespace Bookmarkr08.Options;
 
 /// <summary>Defines the option used to select bookmark names whose categories will change.</summary>
 internal class CategoryChangeOption : Option<string[]>

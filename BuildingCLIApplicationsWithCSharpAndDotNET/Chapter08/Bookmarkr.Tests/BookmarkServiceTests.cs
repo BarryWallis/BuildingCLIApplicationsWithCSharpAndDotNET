@@ -2,7 +2,7 @@ using Spectre.Console;
 using System.Collections;
 using System.Reflection;
 
-namespace Bookmarkr.Tests;
+namespace Bookmarkr08.Tests;
 
 /// <summary>Verifies bookmark service construction, data operations, and file persistence behavior.</summary>
 [TestClass]

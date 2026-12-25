@@ -1,6 +1,6 @@
 using System.CommandLine;
 
-namespace Bookmarkr.Options;
+namespace Bookmarkr08.Options;
 
 /// <summary>Defines the required output-file option used for bookmark exports.</summary>
 internal class OutputFileOption : Option<FileInfo>

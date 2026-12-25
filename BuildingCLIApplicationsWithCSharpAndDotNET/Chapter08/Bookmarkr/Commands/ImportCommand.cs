@@ -1,11 +1,12 @@
-using Bookmarkr.Options;
-using Bookmarkr.Services.BookmarkService;
+using Bookmarkr08;
+using Bookmarkr08.Options;
+using Bookmarkr08.Services.BookmarkService;
 using Serilog;
 using System.CommandLine;
 using System.Security;
 using System.Text.Json;
 
-namespace Bookmarkr.Commands;
+namespace Bookmarkr08.Commands;
 
 /// <summary>Defines the command that imports bookmarks from a JSON file.</summary>
 internal class ImportCommand : Command

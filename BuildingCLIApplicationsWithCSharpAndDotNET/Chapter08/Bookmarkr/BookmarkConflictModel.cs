@@ -1,4 +1,4 @@
-namespace Bookmarkr;
+namespace Bookmarkr08;
 
 /// <summary>Describes a bookmark name that changed because an existing URL was re-imported.</summary>
 /// <param name="OldName">The name previously associated with the URL.</param>

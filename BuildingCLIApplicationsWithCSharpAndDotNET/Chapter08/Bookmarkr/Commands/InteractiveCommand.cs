@@ -1,9 +1,9 @@
-using Bookmarkr.Services.BookmarkService;
+using Bookmarkr08.Services.BookmarkService;
 using Spectre.Console;
 using System.CommandLine;
 using System.Diagnostics;
 
-namespace Bookmarkr.Commands;
+namespace Bookmarkr08.Commands;
 
 /// <summary>Defines the command that launches the interactive bookmark manager.</summary>
 internal class InteractiveCommand : Command

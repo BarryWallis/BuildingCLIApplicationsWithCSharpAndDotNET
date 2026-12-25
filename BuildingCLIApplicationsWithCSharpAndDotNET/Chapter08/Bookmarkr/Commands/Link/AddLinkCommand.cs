@@ -1,9 +1,9 @@
-using Bookmarkr.Options;
-using Bookmarkr.Services.BookmarkService;
+using Bookmarkr08.Options;
+using Bookmarkr08.Services.BookmarkService;
 using System.CommandLine;
 using System.CommandLine.Parsing;
 
-namespace Bookmarkr.Commands.Link;
+namespace Bookmarkr08.Commands.Link;
 
 /// <summary>Defines the command that adds one or more bookmark links.</summary>
 internal class AddLinkCommand : Command

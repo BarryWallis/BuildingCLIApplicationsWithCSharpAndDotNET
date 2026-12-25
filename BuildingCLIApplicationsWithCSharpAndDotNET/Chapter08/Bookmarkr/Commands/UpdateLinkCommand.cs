@@ -1,9 +1,9 @@
-using Bookmarkr.Options;
-using Bookmarkr.Services.BookmarkService;
+using Bookmarkr08.Options;
+using Bookmarkr08.Services.BookmarkService;
 using System.CommandLine;
 using System.CommandLine.Parsing;
 
-namespace Bookmarkr.Commands;
+namespace Bookmarkr08.Commands;
 
 /// <summary>Defines the command that updates one or more existing bookmark links.</summary>
 internal class UpdateLinkCommand : Command

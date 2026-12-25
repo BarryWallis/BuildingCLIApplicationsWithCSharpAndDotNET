@@ -1,7 +1,7 @@
 using System.CommandLine;
 using System.CommandLine.Parsing;
 
-namespace Bookmarkr.Options;
+namespace Bookmarkr08.Options;
 
 /// <summary>Defines the option for supplying one or more bookmark URLs.</summary>
 internal class UrlOption : Option<string[]>

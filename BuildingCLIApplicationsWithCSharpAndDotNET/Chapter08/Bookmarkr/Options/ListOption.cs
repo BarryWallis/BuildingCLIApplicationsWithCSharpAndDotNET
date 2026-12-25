@@ -1,6 +1,6 @@
 using System.CommandLine;
 
-namespace Bookmarkr.Options;
+namespace Bookmarkr08.Options;
 
 /// <summary>Defines the option that requests a bookmark list.</summary>
 internal class ListOption : Option<bool>

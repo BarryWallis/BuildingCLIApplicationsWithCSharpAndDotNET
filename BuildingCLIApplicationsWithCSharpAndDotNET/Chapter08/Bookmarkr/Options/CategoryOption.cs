@@ -1,6 +1,6 @@
 using System.CommandLine;
 
-namespace Bookmarkr.Options;
+namespace Bookmarkr08.Options;
 
 /// <summary>Defines the option for assigning one or more bookmark categories.</summary>
 internal class CategoryOption : Option<string[]>

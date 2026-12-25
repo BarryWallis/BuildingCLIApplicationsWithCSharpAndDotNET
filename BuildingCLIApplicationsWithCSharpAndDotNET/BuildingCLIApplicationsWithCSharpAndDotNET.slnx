@@ -19,10 +19,14 @@
     <Project Path="Chapter07/Bookmarkr/Bookmarkr07.csproj" Id="e79d0a7a-94fe-4c58-817d-dcdd66316f94" />
   </Folder>
   <Folder Name="/Chapter08/">
-    <Project Path="Chapter08/Bookmarkr/Bookmarkr.csproj" Id="09c43a3e-0d30-430f-b773-f9a0db7a7a43" />
+    <Project Path="Chapter08/Bookmarkr.Tests/Bookmarkr08.Tests.csproj" />
+    <Project Path="Chapter08/Bookmarkr/Bookmarkr08.csproj" Id="09c43a3e-0d30-430f-b773-f9a0db7a7a43" />
+  </Folder>
+  <Folder Name="/Chapter09/">
+    <Project Path="Chapter09/Bookmarkr.Tests/Bookmarkr.Tests.csproj" />
+    <Project Path="Chapter09/Bookmarkr/Bookmarkr.csproj" Id="939d517f-6b9d-4a00-a580-33de01836458" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
   </Folder>
-  <Project Path="Chapter08/Bookmarkr.Tests/Bookmarkr.Tests.csproj" />
 </Solution>
