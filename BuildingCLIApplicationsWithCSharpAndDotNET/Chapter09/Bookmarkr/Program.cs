@@ -1,8 +1,11 @@
 using Bookmarkr.Commands;
 using Bookmarkr.Commands.Category;
 using Bookmarkr.Commands.Link;
+using Bookmarkr.Data;
 using Bookmarkr.ServiceAgents.BookmarkrSyncrServiceAgent;
 using Bookmarkr.Services.BookmarkService;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -14,8 +17,16 @@ FreeSerilogLoggerOnShutdown();
 HostApplicationBuilder builder = Host.CreateApplicationBuilder();
 
 const string clientName = "bookmarkrSyncr";
+string configuredDatabasePath = Environment.GetEnvironmentVariable("BOOKMARKR_DB_PATH") ?? string.Empty;
+string databasePath = string.IsNullOrWhiteSpace(configuredDatabasePath)
+    ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Bookmarkr", "bookmarkr.db")
+    : Path.GetFullPath(configuredDatabasePath);
+string databaseDirectory = Path.GetDirectoryName(databasePath)!;
+Directory.CreateDirectory(databaseDirectory);
+string connectionString = new SqliteConnectionStringBuilder { DataSource = databasePath, Pooling = false }.ToString();
 
-builder.Services.AddSingleton<IBookmarkService, BookmarkService>()
+builder.Services.AddDbContext<BookmarkDbContext>(options => options.UseSqlite(connectionString))
+                .AddScoped<IBookmarkService, BookmarkService>()
                 .AddScoped<IBookmarkrSyncrServiceAgent, BookmarkrSyncrServiceAgent>()
                 .AddSerilog((config) =>
                 {
@@ -32,8 +43,11 @@ builder.Services.AddSingleton<IBookmarkService, BookmarkService>()
                 });
 
 using IHost host = builder.Build();
-IBookmarkService bookmarkService = host.Services.GetRequiredService<IBookmarkService>();
-IBookmarkrSyncrServiceAgent bookmarkrSyncrServiceAgent = host.Services.GetRequiredService<IBookmarkrSyncrServiceAgent>();
+using IServiceScope serviceScope = host.Services.CreateScope();
+BookmarkDbContext dbContext = serviceScope.ServiceProvider.GetRequiredService<BookmarkDbContext>();
+dbContext.Database.Migrate();
+IBookmarkService bookmarkService = serviceScope.ServiceProvider.GetRequiredService<IBookmarkService>();
+IBookmarkrSyncrServiceAgent bookmarkrSyncrServiceAgent = serviceScope.ServiceProvider.GetRequiredService<IBookmarkrSyncrServiceAgent>();
 
 // The root action runs when no subcommand is selected.
 RootCommand rootCommand = [with("Bookmarkr is a bookmark manager provided as a CLI application.")];

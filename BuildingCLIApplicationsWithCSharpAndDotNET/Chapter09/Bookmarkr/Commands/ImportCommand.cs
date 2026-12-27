@@ -85,13 +85,14 @@ internal class ImportCommand : Command
         try
         {
             bookmarks = JsonSerializer.Deserialize<List<Bookmark>>(json) ?? [];
+            IList<Bookmark> existingBookmarks = _bookmarkService.GetBookmarks();
             foreach (Bookmark bookmark in bookmarks)
             {
-                BookmarkConflictModel? conflict = _bookmarkService.Import(bookmark);
+                Bookmark? conflict = existingBookmarks.FirstOrDefault(existing => existing.Url == bookmark.Url && existing.Name != bookmark.Name);
                 if (conflict is not null)
                 {
                     Log.Information("Bookmark updated | name changed from '{OldName}' to '{NewName}' for URL '{Url}'",
-                        conflict.OldName, conflict.NewName, conflict.Url);
+                        conflict.Name, bookmark.Name, bookmark.Url);
                 }
             }
         }

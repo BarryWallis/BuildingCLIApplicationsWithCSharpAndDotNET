@@ -2,7 +2,7 @@
   "profiles": {
     "Bookmarkr": {
       "commandName": "Project",
-      "commandLineArgs": "sync"
+      "commandLineArgs": "interactive\r\n"
     }
   }
 }

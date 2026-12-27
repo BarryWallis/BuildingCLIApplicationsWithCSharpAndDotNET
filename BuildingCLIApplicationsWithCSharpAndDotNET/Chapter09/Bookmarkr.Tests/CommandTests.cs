@@ -425,17 +425,20 @@ public sealed class CommandTests
     private static void InTemporaryDirectory(Action action)
     {
         string originalDirectory = Directory.GetCurrentDirectory();
+        string? originalDatabasePath = Environment.GetEnvironmentVariable("BOOKMARKR_DB_PATH");
         string temporaryDirectory = Path.Combine(Path.GetTempPath(), "BookmarkrChapter08Tests-" + Guid.NewGuid());
         _ = Directory.CreateDirectory(temporaryDirectory);
         try
         {
             Directory.SetCurrentDirectory(temporaryDirectory);
+            Environment.SetEnvironmentVariable("BOOKMARKR_DB_PATH", Path.Combine(temporaryDirectory, "bookmarkr.db"));
             File.WriteAllText("appsettings.json", "{\"Serilog\":{\"MinimumLevel\":{\"Default\":\"Fatal\"}}}");
             action();
         }
         finally
         {
             Directory.SetCurrentDirectory(originalDirectory);
+            Environment.SetEnvironmentVariable("BOOKMARKR_DB_PATH", originalDatabasePath);
             Directory.Delete(temporaryDirectory, recursive: true);
         }
     }

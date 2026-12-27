@@ -1,3 +1,5 @@
+using Bookmarkr.Data;
+using Microsoft.EntityFrameworkCore;
 using Spectre.Console;
 using System.Collections;
 using System.Reflection;
@@ -21,7 +23,7 @@ public sealed class BookmarkServiceTests
 
     public void Constructor_SeedsDefaultBookmarksAndCategories()
     {
-        object service = NewService();
+        object service = NewService;
         IList bookmarks = GetBookmarks(service);
 
         Assert.HasCount(13, bookmarks);
@@ -34,7 +36,7 @@ public sealed class BookmarkServiceTests
 
     public void AddLink_AddsBookmarkAndHonorsSuccessFlag()
     {
-        object service = NewService();
+        object service = NewService;
         string output = Capture(() => Invoke(service, "AddLink", "Docs", "https://example.test/docs", "Work", false));
 
         Assert.AreEqual(string.Empty, output);
@@ -46,7 +48,7 @@ public sealed class BookmarkServiceTests
 
     public void AddLink_DuplicateNameIgnoringCase_LeavesExistingBookmarkUnchanged()
     {
-        object service = NewService();
+        object service = NewService;
         string output = Capture(() => Invoke(service, "AddLink", "packt publishing", "https://example.test/other", "Other", false));
 
         Assert.Contains("already exists", output);
@@ -61,7 +63,7 @@ public sealed class BookmarkServiceTests
     [DataRow(" \t")]
     public void AddLink_BlankNameIsAcceptedByDirectServiceCall(string? name)
     {
-        object service = NewService();
+        object service = NewService;
 
         _ = Invoke(service, "AddLink", name, "https://example.test/new", "Work", false);
 
@@ -75,7 +77,7 @@ public sealed class BookmarkServiceTests
     [DataRow(" \t")]
     public void AddLink_BlankUrlIsAcceptedByDirectServiceCall(string? url)
     {
-        object service = NewService();
+        object service = NewService;
 
         _ = Invoke(service, "AddLink", "New", url, "Work", false);
 
@@ -89,7 +91,7 @@ public sealed class BookmarkServiceTests
     [DataRow(" \t")]
     public void RemoveLink_BlankName_ReportsErrorAndPreservesState(string? name)
     {
-        object service = NewService();
+        object service = NewService;
         string output = Capture(() => Invoke(service, "RemoveLink", name, false));
 
         Assert.Contains("name", output);
@@ -101,7 +103,7 @@ public sealed class BookmarkServiceTests
 
     public void RemoveLink_MissingName_ReportsWarningAndPreservesState()
     {
-        object service = NewService();
+        object service = NewService;
         string output = Capture(() => Invoke(service, "RemoveLink", "missing", false));
 
         Assert.Contains("No link with the name 'missing' exists", output);
@@ -114,7 +116,7 @@ public sealed class BookmarkServiceTests
     [DataRow(false)]
     public void RemoveLink_ExistingNameIgnoringCase_RemovesOnlyMatchAndHonorsMessage(bool showSuccess)
     {
-        object service = NewService();
+        object service = NewService;
         string output = Capture(() => Invoke(service, "RemoveLink", "PACKT PUBLISHING", showSuccess));
 
         Assert.AreEqual(showSuccess, output.Contains("Bookmark successfully removed!", StringComparison.Ordinal));
@@ -133,7 +135,7 @@ public sealed class BookmarkServiceTests
     [DataRow("missing", "https://example.test/new", "New category", "cannot be found")]
     public void UpdateLink_InvalidInputs_ReportsErrorAndPreservesState(string? name, string? url, string? category, string expectedMessage)
     {
-        object service = NewService();
+        object service = NewService;
         string output = Capture(() => Invoke(service, "UpdateLink", name, url, category));
 
         Assert.Contains(expectedMessage, output);
@@ -146,7 +148,7 @@ public sealed class BookmarkServiceTests
 
     public void UpdateLink_MatchesNameIgnoringCase_ReplacesUrlAndPreservesNullCategory()
     {
-        object service = NewService();
+        object service = NewService;
         _ = Capture(() => Invoke(service, "UpdateLink", "PACKT PUBLISHING", "new-url", null));
         IList bookmarks = GetBookmarks(service);
 
@@ -160,7 +162,7 @@ public sealed class BookmarkServiceTests
 
     public void UpdateLink_NonNullCategory_ReplacesExistingCategory()
     {
-        object service = NewService();
+        object service = NewService;
         _ = Capture(() => Invoke(service, "UpdateLink", "Packt Publishing", "new-url", "Reading"));
 
         AssertBookmark(GetBookmarks(service)[^1]!, "Packt Publishing", "new-url", "Reading");
@@ -171,7 +173,7 @@ public sealed class BookmarkServiceTests
 
     public void ListLinks_EmptyService_ReportsWarning()
     {
-        object service = NewService();
+        object service = NewService;
         _ = Invoke(service, "Import", CreateBookmarkList(), false);
         string output = Capture(() => Invoke(service, "ListLinks"));
 
@@ -183,7 +185,7 @@ public sealed class BookmarkServiceTests
 
     public void ListLinks_PrintsEveryFieldInInsertionOrder()
     {
-        object service = NewService();
+        object service = NewService;
         string output = Capture(() => Invoke(service, "ListLinks"));
 
         Assert.Contains("Name: Packt Publishing | URL: https://packtpub.com/ | Category: Tech Books", output);
@@ -195,7 +197,7 @@ public sealed class BookmarkServiceTests
 
     public void GetBookmarkByName_IsCaseInsensitiveAndReturnsNullForMissing()
     {
-        object service = NewService();
+        object service = NewService;
         object found = Invoke(service, "GetBookmarkByName", "pAcKt PuBlIsHiNg")!;
 
         AssertBookmark(found, "Packt Publishing", "https://packtpub.com/", "Tech Books");
@@ -207,7 +209,7 @@ public sealed class BookmarkServiceTests
 
     public void GetBookmarksByCategory_IsCaseInsensitiveAndReturnsOnlyMatches()
     {
-        object service = NewService();
+        object service = NewService;
         IList matches = (IList)Invoke(service, "GetBookmarksByCategory", "cOoKiNg")!;
 
         Assert.HasCount(2, matches);
@@ -219,7 +221,7 @@ public sealed class BookmarkServiceTests
 
     public void GetCategories_EmptyCollectionReturnsEmptyList()
     {
-        object service = NewService();
+        object service = NewService;
         _ = Invoke(service, "Import", CreateBookmarkList(), false);
 
         Assert.IsEmpty(GetCategories(service));
@@ -230,7 +232,7 @@ public sealed class BookmarkServiceTests
 
     public void GetCategories_ReturnsDistinctCategoriesInFirstSeenOrder()
     {
-        object service = NewService();
+        object service = NewService;
         Assert.AreSequenceEqual(expectedArray, [.. GetCategories(service).Cast<string>()]);
     }
 
@@ -239,7 +241,7 @@ public sealed class BookmarkServiceTests
 
     public void Import_SameUrlUnderNewName_ReplacesOldBookmarkAndReturnsConflict()
     {
-        object service = NewService();
+        object service = NewService;
         object imported = NewBookmark("Renamed Packt", "https://packtpub.com/", "Reading");
 
         object conflict = Invoke(service, "Import", imported)!;
@@ -258,7 +260,7 @@ public sealed class BookmarkServiceTests
 
     public void Import_NewUrl_AppendsAndReturnsNoConflict()
     {
-        object service = NewService();
+        object service = NewService;
 
         Assert.IsNull(Invoke(service, "Import", NewBookmark("New", "https://example.test/new", "Reading")));
         AssertBookmark(GetBookmarks(service)[^1]!, "New", "https://example.test/new", "Reading");
@@ -269,7 +271,7 @@ public sealed class BookmarkServiceTests
 
     public void Import_SameNameAndUrl_AppendsWithoutConflict()
     {
-        object service = NewService();
+        object service = NewService;
         object imported = NewBookmark("Packt Publishing", "https://packtpub.com/", "Reading");
 
         Assert.IsNull(Invoke(service, "Import", imported));
@@ -282,7 +284,7 @@ public sealed class BookmarkServiceTests
 
     public void Import_BatchWithoutMerge_ReplacesCollectionAndSkipsInvalidBookmarks()
     {
-        object service = NewService();
+        object service = NewService;
         IList imported = CreateBookmarkList(
             NewBookmark("HTTP", "http://example.test/", "Web"),
             NewBookmark("HTTPS", "https://example.test/", "Secure"),
@@ -304,7 +306,7 @@ public sealed class BookmarkServiceTests
 
     public void Import_BatchMerge_ReplacesExistingNameOrUrlIgnoringCaseAndKeepsUnmatched()
     {
-        object service = NewService();
+        object service = NewService;
         IList imported = CreateBookmarkList(
             NewBookmark("Audi cars", "https://new.example/audi", "Vehicles"),
             NewBookmark("Renamed cooking", "HTTPS://WWW.ALLRECIPES.COM/", "Food"),
@@ -324,14 +326,78 @@ public sealed class BookmarkServiceTests
 
     public void Import_BatchMerge_EmptyInputLeavesExistingBookmarksUntouched()
     {
-        object service = NewService();
+        object service = NewService;
         _ = Capture(() => Invoke(service, "Import", CreateBookmarkList(), true));
 
         Assert.HasCount(13, GetBookmarks(service));
     }
 
-    /// <summary>Creates a bookmark service instance for a test.</summary>
-    private static object NewService() => Activator.CreateInstance(ServiceType, nonPublic: true)!;
+    /// <summary>Verifies the initial migration seeds sample data and changes persist across database contexts.</summary>
+    [TestMethod]
+    public void DatabaseMigration_PersistsBookmarksAcrossContexts()
+    {
+        string databasePath = Path.Combine(Path.GetTempPath(), $"bookmarkr-tests-{Guid.NewGuid():N}.db");
+        DbContextOptions<BookmarkDbContext> options = new DbContextOptionsBuilder<BookmarkDbContext>()
+            .UseSqlite(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = databasePath, Pooling = false }.ToString())
+            .Options;
+
+        try
+        {
+            using (BookmarkDbContext dbContext = new(options))
+            {
+                dbContext.Database.Migrate();
+                object service = new Bookmarkr.Services.BookmarkService.BookmarkService(dbContext);
+
+                Assert.HasCount(13, GetBookmarks(service));
+                _ = Invoke(service, "AddLink", "Persistent", "https://example.test/persistent", "Tests", false);
+            }
+
+            using (BookmarkDbContext dbContext = new(options))
+            {
+                object service = new Bookmarkr.Services.BookmarkService.BookmarkService(dbContext);
+
+                AssertBookmark(Invoke(service, "GetBookmarkByName", "Persistent")!, "Persistent", "https://example.test/persistent", "Tests");
+                Assert.HasCount(14, GetBookmarks(service));
+            }
+        }
+        finally
+        {
+            File.Delete(databasePath);
+        }
+    }
+
+    /// <summary>Creates a bookmark service backed by an isolated in-memory SQLite database.</summary>
+    private static object NewService
+    {
+        get
+        {
+            DbContextOptions<BookmarkDbContext> options = new DbContextOptionsBuilder<BookmarkDbContext>()
+                .UseSqlite("Data Source=:memory:")
+                .Options;
+            BookmarkDbContext dbContext = new(options);
+            dbContext.Database.OpenConnection();
+            _ = dbContext.Database.EnsureCreated();
+            dbContext.Bookmarks.AddRange(
+            [
+                new Bookmark("Packt Publishing", "https://packtpub.com/", "Tech Books"),
+            new Bookmark("Audi cars", "https://audi.ca", "Cars"),
+            new Bookmark("O'Reilly Media", "https://www.oreilly.com/", "Tech Books"),
+            new Bookmark("Tesla", "https://www.tesla.com/", "Cars"),
+            new Bookmark("Allrecipes", "https://www.allrecipes.com/", "Cooking"),
+            new Bookmark("Twitter", "https://twitter.com/", "Social Media"),
+            new Bookmark("Manning Publications", "https://www.manning.com/", "Tech Books"),
+            new Bookmark("BMW", "https://www.bmw.com/", "Cars"),
+            new Bookmark("Food Network", "https://www.foodnetwork.com/", "Cooking"),
+            new Bookmark("Facebook", "https://www.facebook.com/", "Social Media"),
+            new Bookmark("APress", "https://apress.com/", "Tech Books"),
+            new Bookmark("LinkedIn", "https://www.linkedin.com/", "Social Media"),
+            new Bookmark("Mercedes-Benz", "https://www.mercedes-benz.com/", "Cars")
+            ]);
+            _ = dbContext.SaveChanges();
+
+            return new Bookmarkr.Services.BookmarkService.BookmarkService(dbContext);
+        }
+    }
 
     /// <summary>Gets the bookmark collection from a service instance.</summary>
     /// <param name="service">The service to query.</param>

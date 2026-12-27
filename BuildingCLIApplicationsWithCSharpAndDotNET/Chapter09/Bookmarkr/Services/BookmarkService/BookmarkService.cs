@@ -1,29 +1,14 @@
+using Bookmarkr.Data;
+using Microsoft.EntityFrameworkCore;
 using Spectre.Console;
 using System.Text.Json;
 
 namespace Bookmarkr.Services.BookmarkService;
 
 /// <summary>Manages bookmark storage, categories, and import/export operations.</summary>
-public class BookmarkService : IBookmarkService
+public class BookmarkService(BookmarkDbContext dbContext) : IBookmarkService
 {
-    private const string BookmarkFileName = "bookmarkr.dat";
-    private List<Bookmark> _bookmarks =
-    [
-        new Bookmark ( "Packt Publishing", "https://packtpub.com/", "Tech Books" ),
-        new Bookmark ( "Audi cars", "https://audi.ca", "Cars" ),
-        new Bookmark ( "O'Reilly Media", "https://www.oreilly.com/", "Tech Books" ),
-        new Bookmark ( "Tesla", "https://www.tesla.com/", "Cars" ),
-        new Bookmark ( "Allrecipes", "https://www.allrecipes.com/", "Cooking" ),
-        new Bookmark ( "Twitter", "https://twitter.com/", "Social Media" ),
-        new Bookmark ( "Manning Publications", "https://www.manning.com/", "Tech Books" ),
-        new Bookmark ( "BMW", "https://www.bmw.com/", "Cars" ),
-        new Bookmark ( "Food Network", "https://www.foodnetwork.com/", "Cooking" ),
-        new Bookmark ( "Facebook", "https://www.facebook.com/", "Social Media" ),
-        new Bookmark ( "APress", "https://apress.com/", "Tech Books" ),
-        new Bookmark ( "LinkedIn", "https://www.linkedin.com/", "Social Media" ),
-
-        new Bookmark ( "Mercedes-Benz", "https://www.mercedes-benz.com/", "Cars" )
-    ];
+    private readonly BookmarkDbContext _dbContext = dbContext;
 
     /// <summary>Adds a link with a nonblank, case-insensitively unique name and a nonblank URL.</summary>
     /// <param name="name">The name used to identify the bookmark.</param>
@@ -33,19 +18,20 @@ public class BookmarkService : IBookmarkService
     public void AddLink(string name, string url, string category, bool showSuccessMessage = true)
     {
         // Names are unique regardless of case; a duplicate leaves the existing link unchanged.
-        if (_bookmarks.Any(b => b.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+        if (GetBookmarks().Any(bookmark => string.Equals(bookmark.Name, name, StringComparison.OrdinalIgnoreCase)))
         {
             Helper.ShowWarningMessage([$"A link with the name '{name}' already exists. It will not be added",
                                        $"To update the existing link, use the command: bookmarkr link update --name {name} --url {url}"]);
             return;
         }
 
-        _bookmarks.Add(new Bookmark(name, url, category));
+        _ = _dbContext.Bookmarks.Add(new Bookmark(name, url, category));
+        _ = _dbContext.SaveChanges();
 
         if (showSuccessMessage)
         {
             Helper.ShowSuccessMessage(["Bookmark successfully added!"]);
-            Console.WriteLine(_bookmarks.Count);
+            Console.WriteLine(_dbContext.Bookmarks.Count());
         }
     }
 
@@ -61,14 +47,17 @@ public class BookmarkService : IBookmarkService
             return;
         }
 
-        Bookmark? bookmarkToRemove = _bookmarks.FirstOrDefault(b => b.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        Bookmark? bookmarkToRemove = _dbContext.Bookmarks.OrderBy(bookmark => EF.Property<int>(bookmark, "Id"))
+                                                           .ToList()
+                                                           .FirstOrDefault(bookmark => string.Equals(bookmark.Name, name, StringComparison.OrdinalIgnoreCase));
         if (bookmarkToRemove is null)
         {
             Helper.ShowWarningMessage([$"No link with the name '{name}' exists. No link was removed."]);
             return;
         }
 
-        _ = _bookmarks.Remove(bookmarkToRemove);
+        _ = _dbContext.Bookmarks.Remove(bookmarkToRemove);
+        _ = _dbContext.SaveChanges();
 
         if (showSuccessMessage)
         {
@@ -96,7 +85,9 @@ public class BookmarkService : IBookmarkService
             return;
         }
 
-        Bookmark? existingBookmark = _bookmarks.FirstOrDefault(b => b.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        Bookmark? existingBookmark = _dbContext.Bookmarks.OrderBy(bookmark => EF.Property<int>(bookmark, "Id"))
+                                                           .ToList()
+                                                           .FirstOrDefault(bookmark => string.Equals(bookmark.Name, name, StringComparison.OrdinalIgnoreCase));
         if (existingBookmark is null)
         {
             Helper.ShowErrorMessage(["The 'name' to be updated cannot be found.",
@@ -105,8 +96,9 @@ public class BookmarkService : IBookmarkService
         }
 
         string updatedCategory = category ?? existingBookmark.Category;
-        RemoveLink(name, false);
-        AddLink(name, url, updatedCategory, false);
+        _ = _dbContext.Bookmarks.Remove(existingBookmark);
+        _ = _dbContext.Bookmarks.Add(new Bookmark(name, url, updatedCategory));
+        _ = _dbContext.SaveChanges();
         Helper.ShowSuccessMessage(["Bookmark successfully updated!"]);
 
     }
@@ -114,40 +106,41 @@ public class BookmarkService : IBookmarkService
     /// <summary>Displays all bookmarks in insertion order, or a warning when none exist.</summary>
     public void ListLinks()
     {
-        if (_bookmarks.Count == 0)
+        IList<Bookmark> bookmarks = GetBookmarks();
+        if (bookmarks.Count == 0)
         {
             Helper.ShowWarningMessage(["No bookmarks have been added yet."]);
             return;
         }
 
-        foreach (Bookmark bookmark in _bookmarks)
+        foreach (Bookmark bookmark in bookmarks)
         {
             Console.WriteLine($"Name: {bookmark.Name} | URL: {bookmark.Url} | Category: {bookmark.Category}");
         }
     }
 
-    /// <summary>Returns the current in-memory bookmark collection.</summary>
+    /// <summary>Returns the current bookmarks in insertion order.</summary>
     /// <returns>The bookmarks in insertion order.</returns>
-    public IList<Bookmark> GetBookmarks() => _bookmarks;
+    public IList<Bookmark> GetBookmarks() => [.. _dbContext.Bookmarks.AsNoTracking().OrderBy(bookmark => EF.Property<int>(bookmark, "Id"))];
 
     /// <summary>Imports a bookmark and replaces an existing bookmark that uses the same URL under another name.</summary>
     /// <param name="bookmark">The bookmark to import.</param>
     /// <returns>Details of the replaced bookmark, or <see langword="null"/> when no name conflict exists.</returns>
     public BookmarkConflictModel? Import(Bookmark bookmark)
     {
-        Bookmark? conflict = _bookmarks.FirstOrDefault(b => b.Url == bookmark.Url && b.Name != bookmark.Name);
+        Bookmark? conflict = _dbContext.Bookmarks.FirstOrDefault(b => b.Url == bookmark.Url && b.Name != bookmark.Name);
         if (conflict is not null)
         {
             BookmarkConflictModel conflictModel = new(conflict.Name, bookmark.Name, bookmark.Url);
-            _ = _bookmarks.Remove(conflict);
-            _bookmarks.Add(bookmark);
+            _ = _dbContext.Bookmarks.Remove(conflict);
+            _ = _dbContext.Bookmarks.Add(bookmark);
+            _ = _dbContext.SaveChanges();
             return conflictModel;
         }
-        else
-        {
-            _bookmarks.Add(bookmark);
-            return null;
-        }
+
+        _ = _dbContext.Bookmarks.Add(bookmark);
+        _ = _dbContext.SaveChanges();
+        return null;
     }
 
     /// <summary>Imports valid bookmarks, replacing the current collection unless merging is requested.</summary>
@@ -155,7 +148,11 @@ public class BookmarkService : IBookmarkService
     /// <param name="isMerging">Whether imported bookmarks should be merged with existing bookmarks.</param>
     public void Import(IList<Bookmark> bookmarks, bool isMerging = false)
     {
-        _bookmarks = isMerging ? _bookmarks : [];
+        if (!isMerging)
+        {
+            _dbContext.Bookmarks.RemoveRange(_dbContext.Bookmarks.ToList());
+        }
+
         int count = 0;
         foreach (Bookmark bookmark in bookmarks)
         {
@@ -165,19 +162,22 @@ public class BookmarkService : IBookmarkService
             }
             else
             {
-                Bookmark? targetBookmark
-                    = _bookmarks.FirstOrDefault(b => b.Name.Equals(bookmark.Name,
-                                                                   StringComparison.OrdinalIgnoreCase) || b.Url.Equals(bookmark.Url, StringComparison.OrdinalIgnoreCase));
+                Bookmark? targetBookmark = _dbContext.Bookmarks.OrderBy(existing => EF.Property<int>(existing, "Id"))
+                                                                  .ToList()
+                                                                  .FirstOrDefault(existing => string.Equals(existing.Name, bookmark.Name, StringComparison.OrdinalIgnoreCase)
+                                                                                              || string.Equals(existing.Url, bookmark.Url, StringComparison.OrdinalIgnoreCase));
                 if (targetBookmark is not null && isMerging)
                 {
-                    _ = _bookmarks.Remove(targetBookmark);
+                    _ = _dbContext.Bookmarks.Remove(targetBookmark);
                 }
 
-                _bookmarks.Add(bookmark);
+                _ = _dbContext.Bookmarks.Add(bookmark);
                 count += 1;
             }
 
         }
+
+        _ = _dbContext.SaveChanges();
         Helper.ShowSuccessMessage([$"{count} bookmarks successfully {(isMerging ? "merged" : "added")}!"]);
     }
 
@@ -192,16 +192,18 @@ public class BookmarkService : IBookmarkService
     /// <summary>Gets bookmarks assigned to the requested category.</summary>
     /// <param name="category">The category name to match.</param>
     /// <returns>The bookmarks whose category matches, without regard to case.</returns>
-    public IList<Bookmark> GetBookmarksByCategory(string category) => [.. _bookmarks.Where(b => b.Category.ToLower().Equals(category.ToLower()))];
+    public IList<Bookmark> GetBookmarksByCategory(string category) => [.. GetBookmarks()
+        .Where(bookmark => bookmark.Category.ToLower().Equals(category.ToLower()))];
 
     /// <summary>Finds a bookmark by name, without regard to case.</summary>
     /// <param name="name">The bookmark name to find.</param>
     /// <returns>The matching bookmark, or <see langword="null"/> when no match exists.</returns>
-    public Bookmark? GetBookmarkByName(string name) => _bookmarks.FirstOrDefault(b => b.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+    public Bookmark? GetBookmarkByName(string name) => GetBookmarks()
+        .FirstOrDefault(bookmark => string.Equals(bookmark.Name, name, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Gets the distinct categories assigned to the current bookmarks.</summary>
     /// <returns>The distinct category names, or an empty list when there are no bookmarks.</returns>
-    public IList<string> GetCategories() => _bookmarks is null || _bookmarks.Count == 0 ? [] : [.. _bookmarks.Select(static b => b.Category).Distinct()];
+    public IList<string> GetCategories() => [.. GetBookmarks().Select(static bookmark => bookmark.Category).Distinct()];
 
     /// <summary>Prompts for a path and exports all bookmarks with progress feedback.</summary>
     public void ExportBookmarks()
@@ -297,6 +299,10 @@ public class BookmarkService : IBookmarkService
         AnsiConsole.Write(root);
     }
 
-    /// <summary>Removes every bookmark from the in-memory collection.</summary>
-    public void ClearAllBookmarks() => _bookmarks.Clear();
+    /// <summary>Removes every bookmark from the database.</summary>
+    public void ClearAllBookmarks()
+    {
+        _dbContext.Bookmarks.RemoveRange(_dbContext.Bookmarks);
+        _ = _dbContext.SaveChanges();
+    }
 }
