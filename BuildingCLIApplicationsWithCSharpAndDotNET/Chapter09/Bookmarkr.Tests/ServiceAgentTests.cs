@@ -99,6 +99,10 @@ public sealed class ServiceAgentTests
         public HttpRequestMessage? Request { get; private set; }
         public string RequestBody { get; private set; } = string.Empty;
 
+        /// <summary>Captures the outgoing request and returns the configured response.</summary>
+        /// <param name="request">The outgoing synchronization request.</param>
+        /// <param name="cancellationToken">The token used to cancel the response operation.</param>
+        /// <returns>The configured HTTP response.</returns>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Request = request;

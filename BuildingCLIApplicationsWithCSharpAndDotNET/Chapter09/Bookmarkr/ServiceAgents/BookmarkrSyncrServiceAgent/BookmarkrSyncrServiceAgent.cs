@@ -29,11 +29,13 @@ internal class BookmarkrSyncrServiceAgent(IHttpClientFactory clientFactory) : IB
 
         if (response.IsSuccessStatusCode)
         {
+            // Keep JSON deserialization tolerant of API property-name casing.
             List<Bookmark>? mergedBookmarks = await JsonSerializer.DeserializeAsync<List<Bookmark>>(await response.Content.ReadAsStreamAsync(), _jsonSerializerOptions);
             return mergedBookmarks!;
         }
         else
         {
+            // Translate known API failures while preserving an error message for other statuses.
             switch (response.StatusCode)
             {
                 case HttpStatusCode.NotFound:

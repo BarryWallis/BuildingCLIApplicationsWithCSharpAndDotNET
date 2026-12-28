@@ -43,17 +43,30 @@ public sealed class BookmarkServiceTests
         AssertBookmark(GetBookmarks(service)[^1]!, "Docs", "https://example.test/docs", "Work");
     }
 
-    /// <summary>Verifies the add link duplicate name ignoring case leaves existing bookmark unchanged scenario.</summary>
+    /// <summary>Verifies the add link duplicate URL ignoring case leaves existing bookmark unchanged.</summary>
     [TestMethod]
 
-    public void AddLink_DuplicateNameIgnoringCase_LeavesExistingBookmarkUnchanged()
+    public void AddLink_DuplicateUrlIgnoringCase_LeavesExistingBookmarkUnchanged()
     {
         object service = NewService;
-        string output = Capture(() => Invoke(service, "AddLink", "packt publishing", "https://example.test/other", "Other", false));
+        string output = Capture(() => Invoke(service, "AddLink", "Other name", "HTTPS://PACKTPUB.COM/", "Other", false));
 
         Assert.Contains("already exists", output);
         Assert.HasCount(13, GetBookmarks(service));
         AssertBookmark(GetBookmarks(service)[0]!, "Packt Publishing", "https://packtpub.com/", "Tech Books");
+    }
+
+    /// <summary>Verifies equal names with different URLs are allowed.</summary>
+    [TestMethod]
+
+    public void AddLink_SameNameWithDifferentUrl_AddsBookmark()
+    {
+        object service = NewService;
+        string output = Capture(() => Invoke(service, "AddLink", "Packt Publishing", "https://example.test/packt", "Other", false));
+
+        Assert.AreEqual(string.Empty, output);
+        Assert.HasCount(14, GetBookmarks(service));
+        AssertBookmark(GetBookmarks(service)[^1]!, "Packt Publishing", "https://example.test/packt", "Other");
     }
 
     /// <summary>Verifies the service accepts a blank name when called directly.</summary>

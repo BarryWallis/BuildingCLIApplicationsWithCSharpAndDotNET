@@ -17,10 +17,10 @@ public class BookmarkService(BookmarkDbContext dbContext) : IBookmarkService
     /// <param name="showSuccessMessage">Whether to display the success message after the link is added.</param>
     public void AddLink(string name, string url, string category, bool showSuccessMessage = true)
     {
-        // Names are unique regardless of case; a duplicate leaves the existing link unchanged.
-        if (GetBookmarks().Any(bookmark => string.Equals(bookmark.Name, name, StringComparison.OrdinalIgnoreCase)))
+        // Urls are unique regardless of case; a duplicate leaves the existing link unchanged.
+        if (GetBookmarks().Any(bookmark => string.Equals(bookmark.Url, url, StringComparison.OrdinalIgnoreCase)))
         {
-            Helper.ShowWarningMessage([$"A link with the name '{name}' already exists. It will not be added",
+            Helper.ShowWarningMessage([$"A URL with the name '{url}' already exists. It will not be added",
                                        $"To update the existing link, use the command: bookmarkr link update --name {name} --url {url}"]);
             return;
         }
@@ -121,7 +121,7 @@ public class BookmarkService(BookmarkDbContext dbContext) : IBookmarkService
 
     /// <summary>Returns the current bookmarks in insertion order.</summary>
     /// <returns>The bookmarks in insertion order.</returns>
-    public IList<Bookmark> GetBookmarks() => [.. _dbContext.Bookmarks.AsNoTracking().OrderBy(bookmark => EF.Property<int>(bookmark, "Id"))];
+    public IList<Bookmark> GetBookmarks() => [.. _dbContext.Bookmarks.AsNoTracking().OrderBy(static bookmark => EF.Property<int>(bookmark, "Id"))];
 
     /// <summary>Imports a bookmark and replaces an existing bookmark that uses the same URL under another name.</summary>
     /// <param name="bookmark">The bookmark to import.</param>
@@ -156,6 +156,7 @@ public class BookmarkService(BookmarkDbContext dbContext) : IBookmarkService
         int count = 0;
         foreach (Bookmark bookmark in bookmarks)
         {
+            // Invalid imports are reported individually and do not affect the collection.
             if (string.IsNullOrWhiteSpace(bookmark.Name) || string.IsNullOrWhiteSpace(bookmark.Url) || !IsValidWebUrl(bookmark.Url))
             {
                 Helper.ShowWarningMessage([$"The bookmark with name '{bookmark.Name}' and URL '{bookmark.Url}' is invalid and will be skipped."]);
@@ -261,38 +262,14 @@ public class BookmarkService(BookmarkDbContext dbContext) : IBookmarkService
         // Create the tree
         Tree root = new("Bookmarks");
 
-        // Add some nodes
-        TreeNode techBooksCategory = root.AddNode("[yellow]Tech Books[/]");
-        TreeNode carsCategory = root.AddNode("[yellow]Cars[/]");
-        TreeNode socialMediaCategory = root.AddNode("[yellow]Social Media[/]");
-        TreeNode cookingCategory = root.AddNode("[yellow]Cooking[/]");
-
-        // add bookmarks for the Tech Book category
-        IList<Bookmark> techBooks = GetBookmarksByCategory("Tech Books");
-        foreach (Bookmark techBook in techBooks)
+        // Build the tree from the categories currently present in the database.
+        foreach (string category in GetCategories())
         {
-            _ = techBooksCategory.AddNode($"{techBook.Name} | {techBook.Url}");
-        }
-
-        // Add bookmarks for the Cars category
-        IList<Bookmark> cars = GetBookmarksByCategory("Cars");
-        foreach (Bookmark car in cars)
-        {
-            _ = carsCategory.AddNode($"{car.Name} | {car.Url}");
-        }
-
-        // Add bookmarks for the Social Media category
-        IList<Bookmark> socialMedias = GetBookmarksByCategory("Social Media");
-        foreach (Bookmark socialMedia in socialMedias)
-        {
-            _ = socialMediaCategory.AddNode($"{socialMedia.Name} | {socialMedia.Url}");
-        }
-
-        // Add bookmarks for the Cooking category
-        IList<Bookmark> cookings = GetBookmarksByCategory("Cooking");
-        foreach (Bookmark cooking in cookings)
-        {
-            _ = cookingCategory.AddNode($"{cooking.Name} | {cooking.Url}");
+            TreeNode node = root.AddNode($"[yellow]{category}[/]");
+            foreach (Bookmark bookmark in GetBookmarksByCategory(category))
+            {
+                _ = node.AddNode($"[green]{bookmark.Name}[/] | [blue]{bookmark.Url}[/]");
+            }
         }
 
         // Render the tree

@@ -42,12 +42,18 @@ builder.Services.AddDbContext<BookmarkDbContext>(options => options.UseSqlite(co
                     client.DefaultRequestHeaders.Add("User-Agent", "Bookmarkr");
                 });
 
+builder.Services.AddHttpClient(AddLinkCommand.HttpClientName, static client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
 using IHost host = builder.Build();
 using IServiceScope serviceScope = host.Services.CreateScope();
 BookmarkDbContext dbContext = serviceScope.ServiceProvider.GetRequiredService<BookmarkDbContext>();
 dbContext.Database.Migrate();
 IBookmarkService bookmarkService = serviceScope.ServiceProvider.GetRequiredService<IBookmarkService>();
 IBookmarkrSyncrServiceAgent bookmarkrSyncrServiceAgent = serviceScope.ServiceProvider.GetRequiredService<IBookmarkrSyncrServiceAgent>();
+IHttpClientFactory httpClientFactory = serviceScope.ServiceProvider.GetRequiredService<IHttpClientFactory>();
 
 // The root action runs when no subcommand is selected.
 RootCommand rootCommand = [with("Bookmarkr is a bookmark manager provided as a CLI application.")];
@@ -57,7 +63,7 @@ rootCommand.SetAction(async static (parseResult, cancellationToken) =>
 });
 
 LinkCommand linkCommand = new(rootCommand, bookmarkService);
-AddLinkCommand addLinkCommand = new(bookmarkService, linkCommand);
+AddLinkCommand addLinkCommand = new(bookmarkService, httpClientFactory, linkCommand);
 RemoveLinkCommand removeLinkCommand = new(bookmarkService, linkCommand);
 UpdateLinkCommand updateLinkCommand = new(bookmarkService, linkCommand);
 ShowLinkCommand showLinkCommand = new(bookmarkService, linkCommand);

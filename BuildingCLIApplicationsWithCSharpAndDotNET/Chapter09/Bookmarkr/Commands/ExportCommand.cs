@@ -36,6 +36,7 @@ internal class ExportCommand : Command
     {
         try
         {
+            // Serialize the current database snapshot once to keep its export consistent.
             IList<Bookmark> bookmarks = _bookmarkService.GetBookmarks();
             string json = JsonSerializer.Serialize(bookmarks, _jsonSerializerOptions);
             await File.WriteAllTextAsync(outputFileInfo.FullName, json, cancellationToken);

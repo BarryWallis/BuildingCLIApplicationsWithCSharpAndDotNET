@@ -8,6 +8,8 @@ public sealed class BookmarkDbContext(DbContextOptions<BookmarkDbContext> option
     /// <summary>Gets the bookmarks stored in the database.</summary>
     public DbSet<Bookmark> Bookmarks => Set<Bookmark>();
 
+    /// <summary>Configures the bookmark entity and generates its database identifier.</summary>
+    /// <param name="modelBuilder">The model builder used to configure EF Core entities.</param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         _ = modelBuilder.Entity<Bookmark>(entity =>

@@ -18,7 +18,6 @@ internal class InteractiveCommand : Command
         _bookmarkService = bookmarkService;
         SetAction(async (parseResult, cancellationToken) =>
         {
-
             await OnInteractiveCommandAsync();
         });
         addTo.Subcommands.Add(this);

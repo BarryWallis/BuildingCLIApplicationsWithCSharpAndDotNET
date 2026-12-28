@@ -60,11 +60,9 @@ internal class UpdateLinkCommand : Command
         string[] categories = result.GetValue(_categoryOption) ?? ["No category"];
         for (int i = 0; i < names.Length; i++)
         {
-            _bookmarkService.UpdateLink(names[i], urls[i], categories.Length == 1 ? categories[0] : categories[i]);
-            if (names.Length > 1)
-            {
-                Console.WriteLine(i + 1);
-            }
+            // A shared category applies to every item; otherwise categories are paired by index.
+            string category = categories.Length == 1 ? categories[0] : categories[i];
+            _bookmarkService.UpdateLink(names[i], urls[i], category);
         }
     }
 

@@ -88,6 +88,7 @@ internal class ImportCommand : Command
             IList<Bookmark> existingBookmarks = _bookmarkService.GetBookmarks();
             foreach (Bookmark bookmark in bookmarks)
             {
+                // Log URL conflicts before the service applies the merge or replacement rules.
                 Bookmark? conflict = existingBookmarks.FirstOrDefault(existing => existing.Url == bookmark.Url && existing.Name != bookmark.Name);
                 if (conflict is not null)
                 {

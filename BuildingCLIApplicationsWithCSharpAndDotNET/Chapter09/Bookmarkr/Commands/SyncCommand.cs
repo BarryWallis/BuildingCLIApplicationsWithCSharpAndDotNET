@@ -31,6 +31,7 @@ internal class SyncCommand : Command
         IList<Bookmark> retrievedBookmarks = _bookmarkService.GetBookmarks();
         try
         {
+            // Synchronization replaces the local collection only after a valid remote response.
             List<Bookmark> mergedBookmarks = (List<Bookmark>)await _bookmarkrSyncrServiceAgent.SyncBookmarksAsync(retrievedBookmarks);
             _bookmarkService.ClearAllBookmarks();
             _bookmarkService.Import(mergedBookmarks);

@@ -116,6 +116,22 @@ public sealed class CommandTests
         });
     }
 
+    /// <summary>Verifies the add link batch accepts one category per bookmark.</summary>
+    [TestMethod]
+
+    public void AddLink_BatchPairsValuesAndAcceptsMatchingCategories()
+    {
+        InTemporaryDirectory(() =>
+        {
+            CommandExecution result = InvokeCommand("link", "add", "-n", "First", "Second", "-u", "https://example.test/1", "https://example.test/2", "-c", "Cooking", "Tech books");
+
+            Assert.AreEqual(0, result.ExitCode);
+            Assert.AreEqual(2, CountOccurrences(result.StandardOutput, "Bookmark successfully added!"));
+            Assert.Contains("14", result.StandardOutput);
+            Assert.Contains("15", result.StandardOutput);
+        });
+    }
+
     /// <summary>Rejects invalid add batches before executing the command.</summary>
     [TestMethod]
     [DataRow("urlCount")]
@@ -169,8 +185,6 @@ public sealed class CommandTests
 
             Assert.AreEqual(0, result.ExitCode);
             Assert.AreEqual(2, CountOccurrences(result.StandardOutput, "Bookmark successfully updated!"));
-            Assert.Contains("1", result.StandardOutput);
-            Assert.Contains("2", result.StandardOutput);
         });
     }
 
