@@ -20,6 +20,6 @@ public class LinkCommandTests
 
         Assert.Contains(linkCommand, rootCommand.Subcommands);
         Assert.AreEqual("link", linkCommand.Name);
-        Assert.AreEqual(1, linkCommand.Options.Count);
+        Assert.HasCount(1, linkCommand.Options);
     }
 }

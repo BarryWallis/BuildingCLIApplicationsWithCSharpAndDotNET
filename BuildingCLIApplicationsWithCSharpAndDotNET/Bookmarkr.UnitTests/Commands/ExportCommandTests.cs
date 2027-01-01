@@ -28,7 +28,7 @@ public class ExportCommandTests
     public async Task OnExportCommandAsync_WithBookmarks_WritesJsonFile()
     {
         IBookmarkService bookmarkService = Substitute.For<IBookmarkService>();
-        bookmarkService.GetBookmarks().Returns([
+        _ = bookmarkService.GetBookmarks().Returns([
             new Bookmark("Example", "https://example.com", "Read later")
         ]);
         RootCommand rootCommand = [];
@@ -40,8 +40,8 @@ public class ExportCommandTests
             await command.OnExportCommandAsync(new FileInfo(filePath), CancellationToken.None);
 
             Assert.IsTrue(File.Exists(filePath));
-            Assert.Contains("Example", await File.ReadAllTextAsync(filePath));
-            bookmarkService.Received(1).GetBookmarks();
+            Assert.Contains("Example", await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
+            _ = bookmarkService.Received(1).GetBookmarks();
         }
         finally
         {
@@ -51,4 +51,6 @@ public class ExportCommandTests
             }
         }
     }
+
+    public TestContext TestContext { get; set; }
 }

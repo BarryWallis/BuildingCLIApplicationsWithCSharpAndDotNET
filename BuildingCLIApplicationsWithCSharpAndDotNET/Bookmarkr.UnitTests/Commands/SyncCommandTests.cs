@@ -32,15 +32,17 @@ public class SyncCommandTests
         IBookmarkService bookmarkService = Substitute.For<IBookmarkService>();
         IList<Bookmark> local = [new Bookmark("Local", "https://local.example", "No category")];
         IList<Bookmark> remote = [new Bookmark("Remote", "https://remote.example", "Read later")];
-        bookmarkService.GetBookmarks().Returns(local);
+        _ = bookmarkService.GetBookmarks().Returns(local);
         IBookmarkrSyncrServiceAgent agent = Substitute.For<IBookmarkrSyncrServiceAgent>();
-        agent.SyncBookmarksAsync(local).Returns(remote);
+        _ = agent.SyncBookmarksAsync(local).Returns(remote);
         RootCommand rootCommand = [];
         SyncCommand command = new(agent, bookmarkService, rootCommand);
 
-        await rootCommand.Parse(["sync"]).InvokeAsync();
+        _ = await rootCommand.Parse(["sync"]).InvokeAsync(cancellationToken: TestContext.CancellationToken);
 
         bookmarkService.Received(1).ClearAllBookmarks();
         bookmarkService.Received(1).Import(Arg.Is<IList<Bookmark>>(items => items.Count == 1 && items[0].Name == "Remote"), false);
     }
+
+    public TestContext TestContext { get; set; }
 }

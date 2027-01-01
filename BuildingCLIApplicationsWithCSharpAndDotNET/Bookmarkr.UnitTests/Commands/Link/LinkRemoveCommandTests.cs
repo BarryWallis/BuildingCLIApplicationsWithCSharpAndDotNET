@@ -30,9 +30,11 @@ public class LinkRemoveCommandTests
         LinkCommand linkCommand = new(bookmarkService, new RootCommand());
         _ = new LinkRemoveCommand(bookmarkService, linkCommand);
 
-        await linkCommand.Parse(["remove", "--name", "One", "Two"]).InvokeAsync();
+        _ = await linkCommand.Parse(["remove", "--name", "One", "Two"]).InvokeAsync(cancellationToken: TestContext.CancellationToken);
 
         bookmarkService.Received(1).RemoveLink("One", true);
         bookmarkService.Received(1).RemoveLink("Two", true);
     }
+
+    public TestContext TestContext { get; set; }
 }

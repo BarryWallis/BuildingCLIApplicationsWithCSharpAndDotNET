@@ -29,14 +29,16 @@ public class UpdateLinkCommandTests
     {
         IBookmarkService bookmarkService = Substitute.For<IBookmarkService>();
         RootCommand rootCommand = [];
-        UpdateLinkCommand command = new(bookmarkService, rootCommand);
+        _ = new UpdateLinkCommand(bookmarkService, rootCommand);
 
         ParseResult parseResult = rootCommand.Parse([
             "update", "--name", "One", "Two", "--url", "https://one.example", "https://two.example", "--category", "Read later"
         ]);
-        await parseResult.InvokeAsync();
+        _ = await parseResult.InvokeAsync(cancellationToken: TestContext.CancellationToken);
 
         bookmarkService.Received(1).UpdateLink("One", "https://one.example", "Read later");
         bookmarkService.Received(1).UpdateLink("Two", "https://two.example", "Read later");
     }
+
+    public TestContext TestContext { get; set; }
 }

@@ -28,13 +28,15 @@ public class LinkShowCommandTests
     {
         IBookmarkService bookmarkService = Substitute.For<IBookmarkService>();
         Bookmark bookmark = new("Example", "https://example.com", "Read later");
-        bookmarkService.GetBookmarkByName("Example").Returns(bookmark);
+        _ = bookmarkService.GetBookmarkByName("Example").Returns(bookmark);
         LinkCommand linkCommand = new(bookmarkService, new RootCommand());
         _ = new LinkShowCommand(bookmarkService, linkCommand);
 
-        await linkCommand.Parse(["show", "--name", "Example", "Missing"]).InvokeAsync();
+        _ = await linkCommand.Parse(["show", "--name", "Example", "Missing"]).InvokeAsync(cancellationToken: TestContext.CancellationToken);
 
-        bookmarkService.Received(1).GetBookmarkByName("Example");
-        bookmarkService.Received(1).GetBookmarkByName("Missing");
+        _ = bookmarkService.Received(1).GetBookmarkByName("Example");
+        _ = bookmarkService.Received(1).GetBookmarkByName("Missing");
     }
+
+    public TestContext TestContext { get; set; }
 }
