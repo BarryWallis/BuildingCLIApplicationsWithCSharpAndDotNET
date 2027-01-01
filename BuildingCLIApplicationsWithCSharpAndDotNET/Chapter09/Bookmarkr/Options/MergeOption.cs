@@ -1,6 +1,6 @@
 using System.CommandLine;
 
-namespace Bookmarkr.Options;
+namespace Bookmarkr09.Options;
 
 /// <summary>Defines the option that controls whether imported and existing bookmarks are merged.</summary>
 internal class MergeOption : Option<bool>

@@ -2,7 +2,7 @@ using Spectre.Console;
 using System.Reflection;
 using System.Text.Json;
 
-namespace Bookmarkr.Tests;
+namespace Bookmarkr09.Tests;
 
 /// <summary>Verifies command registration, parsing, validation, and command-line behavior.</summary>
 [TestClass]

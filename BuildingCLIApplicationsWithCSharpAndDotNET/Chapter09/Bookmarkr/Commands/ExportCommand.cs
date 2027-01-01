@@ -1,9 +1,10 @@
-using Bookmarkr.Options;
-using Bookmarkr.Services.BookmarkService;
+using Bookmarkr09;
+using Bookmarkr09.Options;
+using Bookmarkr09.Services.BookmarkService;
 using System.CommandLine;
 using System.Text.Json;
 
-namespace Bookmarkr.Commands;
+namespace Bookmarkr09.Commands;
 
 /// <summary>Defines the command that exports bookmarks to a JSON file.</summary>
 internal class ExportCommand : Command

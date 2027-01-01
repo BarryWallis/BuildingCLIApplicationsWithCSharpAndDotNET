@@ -3,7 +3,7 @@ using System.Net;
 using System.Reflection;
 using System.Text;
 
-namespace Bookmarkr.Tests;
+namespace Bookmarkr09.Tests;
 
 /// <summary>Verifies the bookmark synchronization HTTP service agent behavior.</summary>
 [TestClass]

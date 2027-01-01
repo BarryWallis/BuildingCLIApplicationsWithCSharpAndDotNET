@@ -1,9 +1,10 @@
-using Bookmarkr.Data;
+using Bookmarkr09;
+using Bookmarkr09.Data;
 using Microsoft.EntityFrameworkCore;
 using Spectre.Console;
 using System.Text.Json;
 
-namespace Bookmarkr.Services.BookmarkService;
+namespace Bookmarkr09.Services.BookmarkService;
 
 /// <summary>Manages bookmark storage, categories, and import/export operations.</summary>
 public class BookmarkService(BookmarkDbContext dbContext) : IBookmarkService

@@ -1,6 +1,6 @@
 using System.CommandLine;
 
-namespace Bookmarkr.Commands.Category;
+namespace Bookmarkr09.Commands.Category;
 
 /// <summary>Defines the category command group for category operations.</summary>
 internal class CategoryCommand : Command

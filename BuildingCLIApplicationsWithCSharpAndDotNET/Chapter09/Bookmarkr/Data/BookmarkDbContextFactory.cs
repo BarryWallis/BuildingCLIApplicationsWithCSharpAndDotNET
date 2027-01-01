@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
-namespace Bookmarkr.Data;
+namespace Bookmarkr09.Data;
 
 /// <summary>Creates the database context for EF Core design-time commands.</summary>
 public sealed class BookmarkDbContextFactory : IDesignTimeDbContextFactory<BookmarkDbContext>

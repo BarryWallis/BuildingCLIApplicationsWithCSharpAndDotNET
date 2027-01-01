@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MSTest" Version="4.5.3" />
+    <PackageReference Include="NSubstitute" Version="6.2.0" />
+    <PackageReference Include="System.IO.Abstractions" Version="23.1.1" />
+    <PackageReference Include="System.IO.Abstractions.TestingHelpers" Version="23.1.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Chapter10\Bookmarkr\Bookmarkr.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Commands\Category\" />
+    <Folder Include="Data\Migrations\" />
+    <Folder Include="Options\" />
+    <Folder Include="ServiceAgents\BookmarkrSyncrServiceAgent\" />
+    <Folder Include="Services\BookmarkService\" />
+  </ItemGroup>
+
+</Project>

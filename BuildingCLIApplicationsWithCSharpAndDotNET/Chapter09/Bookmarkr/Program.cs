@@ -1,9 +1,9 @@
-using Bookmarkr.Commands;
-using Bookmarkr.Commands.Category;
-using Bookmarkr.Commands.Link;
-using Bookmarkr.Data;
-using Bookmarkr.ServiceAgents.BookmarkrSyncrServiceAgent;
-using Bookmarkr.Services.BookmarkService;
+using Bookmarkr09.Commands;
+using Bookmarkr09.Commands.Category;
+using Bookmarkr09.Commands.Link;
+using Bookmarkr09.Data;
+using Bookmarkr09.ServiceAgents.BookmarkrSyncrServiceAgent;
+using Bookmarkr09.Services.BookmarkService;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;

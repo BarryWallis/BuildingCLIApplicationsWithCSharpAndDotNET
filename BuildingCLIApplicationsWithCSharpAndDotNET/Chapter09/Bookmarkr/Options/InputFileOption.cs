@@ -1,6 +1,6 @@
 using System.CommandLine;
 
-namespace Bookmarkr.Options;
+namespace Bookmarkr09.Options;
 
 /// <summary>Defines the required existing-file option used for bookmark imports.</summary>
 internal class InputFileOption : Option<FileInfo>

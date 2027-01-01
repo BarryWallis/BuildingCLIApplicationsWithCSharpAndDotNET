@@ -1,8 +1,8 @@
-using Bookmarkr.Options;
-using Bookmarkr.Services.BookmarkService;
+using Bookmarkr09.Options;
+using Bookmarkr09.Services.BookmarkService;
 using System.CommandLine;
 
-namespace Bookmarkr.Commands.Link;
+namespace Bookmarkr09.Commands.Link;
 
 /// <summary>Defines the link command group and its add, remove, show, and update subcommands.</summary>
 internal class LinkCommand : Command

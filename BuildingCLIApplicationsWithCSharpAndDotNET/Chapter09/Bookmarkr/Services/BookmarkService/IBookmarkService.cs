@@ -1,4 +1,6 @@
-namespace Bookmarkr.Services.BookmarkService;
+using Bookmarkr09;
+
+namespace Bookmarkr09.Services.BookmarkService;
 
 /// <summary>Defines operations for managing, importing, exporting, and updating bookmarks.</summary>
 public interface IBookmarkService

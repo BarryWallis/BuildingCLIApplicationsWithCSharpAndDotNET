@@ -1,4 +1,6 @@
-﻿namespace Bookmarkr.ServiceAgents.BookmarkrSyncrServiceAgent;
+﻿using Bookmarkr09;
+
+namespace Bookmarkr09.ServiceAgents.BookmarkrSyncrServiceAgent;
 
 /// <summary>Defines operations for synchronizing local bookmarks with the remote service.</summary>
 internal interface IBookmarkrSyncrServiceAgent

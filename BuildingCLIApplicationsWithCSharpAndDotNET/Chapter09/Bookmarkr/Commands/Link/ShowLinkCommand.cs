@@ -1,9 +1,10 @@
-using Bookmarkr.Options;
-using Bookmarkr.Services.BookmarkService;
+using Bookmarkr09;
+using Bookmarkr09.Options;
+using Bookmarkr09.Services.BookmarkService;
 using Spectre.Console;
 using System.CommandLine;
 
-namespace Bookmarkr.Commands.Link;
+namespace Bookmarkr09.Commands.Link;
 
 /// <summary>Defines the command that displays details for a bookmark link.</summary>
 internal class ShowLinkCommand : Command

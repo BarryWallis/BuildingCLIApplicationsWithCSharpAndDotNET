@@ -1,9 +1,10 @@
-using Bookmarkr.Options;
-using Bookmarkr.Services.BookmarkService;
+using Bookmarkr09;
+using Bookmarkr09.Options;
+using Bookmarkr09.Services.BookmarkService;
 using Spectre.Console;
 using System.CommandLine;
 
-namespace Bookmarkr.Commands.Category;
+namespace Bookmarkr09.Commands.Category;
 
 /// <summary>Defines the command that moves a bookmark to a different category.</summary>
 internal class CategoryChangeCommand : Command

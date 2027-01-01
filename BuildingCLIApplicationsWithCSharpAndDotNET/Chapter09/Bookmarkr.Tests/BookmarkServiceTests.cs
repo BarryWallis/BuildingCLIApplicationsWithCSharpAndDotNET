@@ -1,19 +1,19 @@
-using Bookmarkr.Data;
+using Bookmarkr09.Data;
 using Microsoft.EntityFrameworkCore;
 using Spectre.Console;
 using System.Collections;
 using System.Reflection;
 
-namespace Bookmarkr.Tests;
+namespace Bookmarkr09.Tests;
 
 /// <summary>Verifies bookmark service construction, data operations, and file persistence behavior.</summary>
 [TestClass]
 [DoNotParallelize]
 public sealed class BookmarkServiceTests
 {
-    private static readonly Assembly Application = Assembly.Load("Bookmarkr");
-    private static readonly Type ServiceType = Application.GetType("Bookmarkr.Services.BookmarkService.BookmarkService", throwOnError: true)!;
-    private static readonly Type BookmarkType = Application.GetType("Bookmarkr.Bookmark", throwOnError: true)!;
+    private static readonly Assembly Application = Assembly.Load("Bookmarkr09");
+    private static readonly Type ServiceType = Application.GetType("Bookmarkr09.Services.BookmarkService.BookmarkService", throwOnError: true)!;
+    private static readonly Type BookmarkType = Application.GetType("Bookmarkr09.Bookmark", throwOnError: true)!;
     private static readonly string NewLine = Environment.NewLine;
     private static readonly string[] expected = ["Tech Books", "Cars", "Cooking", "Social Media"];
     private static readonly string[] expectedArray = ["Tech Books", "Cars", "Cooking", "Social Media"];
@@ -349,7 +349,7 @@ public sealed class BookmarkServiceTests
     [TestMethod]
     public void DatabaseMigration_PersistsBookmarksAcrossContexts()
     {
-        string databasePath = Path.Combine(Path.GetTempPath(), $"bookmarkr-tests-{Guid.NewGuid():N}.db");
+        string databasePath = Path.Combine(Path.GetTempPath(), $"Bookmarkr09-tests-{Guid.NewGuid():N}.db");
         DbContextOptions<BookmarkDbContext> options = new DbContextOptionsBuilder<BookmarkDbContext>()
             .UseSqlite(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = databasePath, Pooling = false }.ToString())
             .Options;
@@ -359,7 +359,7 @@ public sealed class BookmarkServiceTests
             using (BookmarkDbContext dbContext = new(options))
             {
                 dbContext.Database.Migrate();
-                object service = new Bookmarkr.Services.BookmarkService.BookmarkService(dbContext);
+                object service = new Bookmarkr09.Services.BookmarkService.BookmarkService(dbContext);
 
                 Assert.HasCount(13, GetBookmarks(service));
                 _ = Invoke(service, "AddLink", "Persistent", "https://example.test/persistent", "Tests", false);
@@ -367,7 +367,7 @@ public sealed class BookmarkServiceTests
 
             using (BookmarkDbContext dbContext = new(options))
             {
-                object service = new Bookmarkr.Services.BookmarkService.BookmarkService(dbContext);
+                object service = new Bookmarkr09.Services.BookmarkService.BookmarkService(dbContext);
 
                 AssertBookmark(Invoke(service, "GetBookmarkByName", "Persistent")!, "Persistent", "https://example.test/persistent", "Tests");
                 Assert.HasCount(14, GetBookmarks(service));
@@ -408,7 +408,7 @@ public sealed class BookmarkServiceTests
             ]);
             _ = dbContext.SaveChanges();
 
-            return new Bookmarkr.Services.BookmarkService.BookmarkService(dbContext);
+            return new Bookmarkr09.Services.BookmarkService.BookmarkService(dbContext);
         }
     }
 

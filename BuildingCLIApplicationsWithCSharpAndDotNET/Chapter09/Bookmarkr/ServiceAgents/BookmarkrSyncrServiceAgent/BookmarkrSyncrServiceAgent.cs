@@ -1,8 +1,9 @@
-﻿using System.Net;
+﻿using Bookmarkr09;
+using System.Net;
 using System.Text;
 using System.Text.Json;
 
-namespace Bookmarkr.ServiceAgents.BookmarkrSyncrServiceAgent;
+namespace Bookmarkr09.ServiceAgents.BookmarkrSyncrServiceAgent;
 
 /// <summary>Synchronizes bookmarks through the Bookmarkr Syncr HTTP API.</summary>
 /// <param name="clientFactory">The factory used to create the named HTTP client.</param>

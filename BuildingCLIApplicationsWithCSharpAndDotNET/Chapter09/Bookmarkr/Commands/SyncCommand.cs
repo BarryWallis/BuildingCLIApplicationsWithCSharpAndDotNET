@@ -1,9 +1,10 @@
-﻿using Bookmarkr.ServiceAgents.BookmarkrSyncrServiceAgent;
-using Bookmarkr.Services.BookmarkService;
+﻿using Bookmarkr09;
+using Bookmarkr09.ServiceAgents.BookmarkrSyncrServiceAgent;
+using Bookmarkr09.Services.BookmarkService;
 using Serilog;
 using System.CommandLine;
 
-namespace Bookmarkr.Commands;
+namespace Bookmarkr09.Commands;
 
 /// <summary>Defines the command that synchronizes local bookmarks with the remote bookmark store.</summary>
 internal class SyncCommand : Command

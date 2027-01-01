@@ -1,7 +1,7 @@
 using Spectre.Console;
 using System.Reflection;
 
-namespace Bookmarkr.Tests;
+namespace Bookmarkr09.Tests;
 
 /// <summary>Verifies bookmark models and shared console helper behavior.</summary>
 [TestClass]

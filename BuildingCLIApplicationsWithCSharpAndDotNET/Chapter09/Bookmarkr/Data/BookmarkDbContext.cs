@@ -1,6 +1,7 @@
+using Bookmarkr09;
 using Microsoft.EntityFrameworkCore;
 
-namespace Bookmarkr.Data;
+namespace Bookmarkr09.Data;
 
 /// <summary>Provides database access to Bookmarkr's persisted bookmarks.</summary>
 public sealed class BookmarkDbContext(DbContextOptions<BookmarkDbContext> options) : DbContext(options)
