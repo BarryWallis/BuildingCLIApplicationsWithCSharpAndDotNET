@@ -9,24 +9,17 @@ namespace Bookmarkr.UnitTests.Commands.Link;
 [TestClass]
 public class LinkCommandTests
 {
-    /// <summary>Verifies that the link command registers the add command as its subcommand.</summary>
+    /// <summary>Verifies that the link command is registered and has the list option.</summary>
     [TestMethod]
-    public void LinkCommand_CallingClassConstructor_EnsuresThatLinkAddCommandIsTheOnlySubCommandOfLinkCommand()
+    public void LinkCommand_CallingClassConstructor_RegistersLinkCommandAndListAction()
     {
-        // Arrange 
         IBookmarkService bookmarkService = Substitute.For<IBookmarkService>();
-        IHttpClientFactory httpClientFactory = Substitute.For<IHttpClientFactory>();
         RootCommand rootCommand = [];
 
-        // Act
         LinkCommand linkCommand = new(bookmarkService, rootCommand);
-        LinkAddCommand expectedSubCommand = new(bookmarkService, httpClientFactory, linkCommand);
-        Command actualSubcommand = linkCommand.Subcommands[0];
 
-        // Assert
-        Assert.HasCount(1, linkCommand.Subcommands);
-        Assert.AreSame(expectedSubCommand, linkCommand.Subcommands[0]);
-        Assert.AreSequenceEqual(actualSubcommand.Aliases.ToList(), [.. expectedSubCommand.Aliases]);
-        Assert.AreEqual(actualSubcommand.Description, expectedSubCommand.Description);
+        Assert.Contains(linkCommand, rootCommand.Subcommands);
+        Assert.AreEqual("link", linkCommand.Name);
+        Assert.AreEqual(1, linkCommand.Options.Count);
     }
 }

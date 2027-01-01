@@ -32,7 +32,7 @@ internal class UpdateLinkCommand : Command
 
     /// <summary>Validates that each bookmark has a URL and an applicable category.</summary>
     /// <param name="result">The parsed command result containing the batch options.</param>
-    private void ValidateBookmarkBatch(CommandResult result)
+    internal void ValidateBookmarkBatch(CommandResult result)
     {
         string[]? names = result.GetValue(_nameOption);
         string[]? urls = result.GetValue(_urlOption);
@@ -53,7 +53,7 @@ internal class UpdateLinkCommand : Command
 
     /// <summary>Handles updating bookmarks using values from the parsed command line.</summary>
     /// <param name="result">The parsed update-command result.</param>
-    private void OnUpdateLinkCommand(ParseResult result)
+    internal void OnUpdateLinkCommand(ParseResult result)
     {
         string[] names = result.GetRequiredValue(_nameOption);
         string[] urls = result.GetRequiredValue(_urlOption);

@@ -26,7 +26,7 @@ internal class CategoryChangeCommand : Command
 
     /// <summary>Handles changing a bookmark's category through an interactive prompt.</summary>
     /// <param name="result">The parsed category command result.</param>
-    private void OnCategoryCommand(ParseResult result)
+    internal void OnCategoryCommand(ParseResult result)
     {
         string[]? categoryChangeOptionValue = result.GetValue(_categoryChangeOption);
         if (categoryChangeOptionValue is null or not { Length: 1 })

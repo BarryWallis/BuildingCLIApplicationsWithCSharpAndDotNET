@@ -32,7 +32,7 @@ internal class ExportCommand : Command
     /// <summary>Serializes and writes all bookmarks to the requested output file.</summary>
     /// <param name="outputFileInfo">The destination file.</param>
     /// <param name="cancellationToken">The token used to cancel the write.</param>
-    private async Task OnExportCommandAsync(FileInfo outputFileInfo, CancellationToken cancellationToken)
+    internal async Task OnExportCommandAsync(FileInfo outputFileInfo, CancellationToken cancellationToken)
     {
         try
         {

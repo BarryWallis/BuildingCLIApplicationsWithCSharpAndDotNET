@@ -24,7 +24,7 @@ internal class InteractiveCommand : Command
     }
 
     /// <summary>Runs the interactive menu until the user chooses to exit.</summary>
-    private async Task OnInteractiveCommandAsync()
+    internal async Task OnInteractiveCommandAsync()
     {
         bool isRunning = true;
         while (isRunning)

@@ -24,7 +24,7 @@ internal class LinkShowCommand : Command
 
     /// <summary>Displays a table containing details for the requested bookmarks.</summary>
     /// <param name="result">The parsed show-command result.</param>
-    private void OnShowLinkCommand(ParseResult result)
+    internal void OnShowLinkCommand(ParseResult result)
     {
         Table table = new();
         _ = table.AddColumn("Name");

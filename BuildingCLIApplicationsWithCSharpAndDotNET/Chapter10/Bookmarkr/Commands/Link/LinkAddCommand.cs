@@ -39,7 +39,7 @@ public class LinkAddCommand : System.CommandLine.Command
 
     /// <summary>Validates that each bookmark has a URL and an applicable category.</summary>
     /// <param name="result">The parsed command result containing the batch options.</param>
-    private void ValidateBookmarkBatch(CommandResult result)
+    internal void ValidateBookmarkBatch(CommandResult result)
     {
         string[]? names = result.GetValue(_nameOption);
         string[]? urls = result.GetValue(_urlOption);
@@ -60,7 +60,7 @@ public class LinkAddCommand : System.CommandLine.Command
 
     /// <summary>Handles adding bookmarks using values from the parsed command line.</summary>
     /// <param name="result">The parsed add-command result.</param>
-    private async Task OnAddLinkCommandAsync(ParseResult result)
+    internal async Task OnAddLinkCommandAsync(ParseResult result)
     {
         string[] names = result.GetRequiredValue(_nameOption);
         string[] urls = result.GetRequiredValue(_urlOption);
@@ -81,7 +81,7 @@ public class LinkAddCommand : System.CommandLine.Command
     /// <param name="url">The bookmark URL.</param>
     /// <param name="httpClient">The client used to retrieve a web page title.</param>
     /// <returns>The supplied name, page title, or an unnamed fallback.</returns>
-    private static async Task<string> GetNameAsync(string name, string url, HttpClient httpClient)
+    internal static async Task<string> GetNameAsync(string name, string url, HttpClient httpClient)
     {
         name = string.IsNullOrWhiteSpace(name) ? "Unnamed bookmark" : name;
 

@@ -26,7 +26,7 @@ internal class SyncCommand : Command
 
     /// <summary>Synchronizes bookmarks, replaces local data with the merged result, and logs failures.</summary>
     /// <param name="result">The parsed sync-command result.</param>
-    private async Task OnSyncCommandAsync(ParseResult result)
+    internal async Task OnSyncCommandAsync(ParseResult result)
     {
         IList<Bookmark> retrievedBookmarks = _bookmarkService.GetBookmarks();
         try
